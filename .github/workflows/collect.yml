@@ -2,6 +2,10 @@ name: Collect signals
 
 # Every 6 hours: restore the rolling item archive, collect from every source,
 # score, explain, then commit a fresh snapshot for the GitHub Pages dashboard.
+#
+# The archive (several MB) lives on the `upstream-data` branch as a single commit
+# that is replaced each run, so it never accumulates history. Only the small
+# snapshot (docs/data/snapshot.json) is committed to main.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -17,12 +21,13 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: backend
     env:
       DATABASE_URL: sqlite:///./ci.db
+      ARCHIVE: /tmp/upstream-items.json
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -35,17 +40,37 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
       - name: Restore archive
-        run: python -m app.snapshot import ../data/items.json
+        run: |
+          if git fetch --depth=1 origin upstream-data 2>/dev/null; then
+            git show FETCH_HEAD:items.json > "$ARCHIVE"
+          elif [ -f ../data/items.json ]; then
+            cp ../data/items.json "$ARCHIVE"   # one-time migration from the old location
+          fi
+          python -m app.snapshot import "$ARCHIVE"
       - name: Collect
         run: python -m app.collect
       - name: Export snapshot
-        run: python -m app.snapshot export ../docs/data ../data/items.json
-      - name: Commit snapshot
+        run: python -m app.snapshot export ../docs/data "$ARCHIVE"
+      - name: Save archive to upstream-data
         working-directory: .
         run: |
           git config user.name "Abhirami"
           git config user.email "abhiramiramadas2004@gmail.com"
-          git add docs/data data/items.json
+          git worktree add --detach "$RUNNER_TEMP/archive"
+          cd "$RUNNER_TEMP/archive"
+          git checkout --orphan upstream-data-tmp
+          git rm -rfq .
+          cp "$ARCHIVE" items.json
+          printf 'Rolling item archive for UPSTREAM, written by .github/workflows/collect.yml.\nReplaced on every run; not meant to be edited.\n' > README.md
+          git add items.json README.md
+          git commit -qm "Rolling archive"
+          git push -f origin HEAD:upstream-data
+      - name: Commit snapshot
+        working-directory: .
+        run: |
+          git rm -q --cached --ignore-unmatch data/items.json
+          rm -f data/items.json
+          git add docs/data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "data: refresh signals snapshot"
           git push

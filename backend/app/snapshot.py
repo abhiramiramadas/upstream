@@ -1,7 +1,7 @@
 """Static snapshots, so a backend-less site (GitHub Pages) can show live data.
 
-    python -m app.snapshot import ../data/items.json      # restore the rolling archive
-    python -m app.snapshot export ../docs/data ../data/items.json
+    python -m app.snapshot import items.json              # restore the rolling archive
+    python -m app.snapshot export ../docs/data items.json
 
 `export` writes snapshot.json: exactly what the API's endpoints would return, so
 the dashboard reads it with the same code. It also writes the item archive (the
@@ -19,6 +19,7 @@ from .models import SourceItem, Trend, TrendItemLink, utcnow
 from .pipeline import ensure_topics
 
 ARCHIVE_DAYS = 21
+ARCHIVE_SUMMARY_CHARS = 300   # explanations only use the first 240; abstracts are most of the size
 ITEM_FIELDS = ("external_id", "canonical_url", "title", "source", "url", "summary", "author", "engagement", "topic")
 
 
@@ -62,7 +63,7 @@ def export_archive(session: Session, path: Path) -> int:
     links: dict[int, list[str]] = {}
     for trend_id, item_id in session.exec(select(TrendItemLink.trend_id, TrendItemLink.item_id)).all():
         links.setdefault(item_id, []).append(slug_by_id[trend_id])
-    rows = [{**{f: getattr(i, f) for f in ITEM_FIELDS},
+    rows = [{**{f: getattr(i, f) for f in ITEM_FIELDS}, "summary": i.summary[:ARCHIVE_SUMMARY_CHARS],
              "published_at": i.published_at.isoformat(), "collected_at": i.collected_at.isoformat(),
              "topics": sorted(links.get(i.id, []))} for i in items]
     ext_by_id = {i.id: i.external_id for i in items}
@@ -73,7 +74,8 @@ def export_archive(session: Session, path: Path) -> int:
             explanations[t.slug] = {"text": t.explanation, "model": t.explanation_model, "key": t.explanation_key,
                                     "cites": [ext_by_id[c] for c in cited]}
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"version": 1, "items": rows, "explanations": explanations}, ensure_ascii=False, indent=0))
+    path.write_text(json.dumps({"version": 1, "items": rows, "explanations": explanations},
+                               ensure_ascii=False, separators=(",", ":")))
     return len(rows)
 
 

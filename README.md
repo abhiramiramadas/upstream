@@ -57,7 +57,7 @@ Open the URL printed by Vite:
 - Landing page: https://abhiramiramadas.github.io/upstream-starter/
 - Dashboard: https://abhiramiramadas.github.io/upstream-starter/docs/app/
 
-The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (`data/items.json`), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
+The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (kept on the `upstream-data` branch as a single commit that is replaced each run, so it never grows the repo's history), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
 
 For model-written explanations on the hosted site, add an `ANTHROPIC_API_KEY` (or `GEMINI_API_KEY`) repository secret under Settings → Secrets and variables → Actions.
 
