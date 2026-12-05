@@ -113,13 +113,13 @@ p{margin:0}a{color:inherit}
       <g>
         <circle cx="980" cy="140" r="70" fill="url(#glow)"/>
         <circle cx="980" cy="140" r="13" fill="#c7baff" stroke="#0b0f18" stroke-width="4"/>
-        <text class="tl" x="980" y="92" text-anchor="middle">AI Agents</text>
-        <text class="ts" x="980" y="190" text-anchor="middle">momentum 92</text>
+        <text class="tl" id="top-name" x="980" y="92" text-anchor="middle">AI Agents</text>
+        <text class="ts" id="top-score" x="980" y="190" text-anchor="middle">momentum 92</text>
         <circle cx="1120" cy="148" r="9" fill="#a78bfa" stroke="#0b0f18" stroke-width="4"/>
         <text class="ts" x="1120" y="124" text-anchor="middle">next signal</text>
       </g>
     </svg></div>
-    <div class="river-note">Illustration · momentum value from the sample dataset</div>
+    <div class="river-note" id="river-note">Illustration · momentum value from the sample dataset</div>
   </div>
 </section>
 
@@ -166,7 +166,7 @@ p{margin:0}a{color:inherit}
 <section class="band preview" id="preview">
   <div class="wrap pv-grid">
     <div class="board">
-      <div class="board-h"><h3>Momentum leaderboard</h3><span>Sample data · illustrative scores</span></div>
+      <div class="board-h"><h3>Momentum leaderboard</h3><span id="board-note">Sample data · illustrative scores</span></div>
       <div id="board"></div>
     </div>
     <div class="feat">
@@ -275,8 +275,31 @@ npm run dev
     ['Open Source Robotics','Robotics',73,15.7],
     ['Synthetic Data','Data & Infrastructure',67,9.6]
   ];
-  document.getElementById('board').innerHTML = trends.map(([n,c,m,g],i) =>
-    `<div class="row"><span class="rk">0${i+1}</span><div class="nm"><strong>${n}</strong><span>${c}</span></div><div class="bar"><div style="width:${m}%"></div></div><span class="sc">${m}</span><span class="ch">+${g}%</span></div>`).join('');
+  const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const signed = (g) => `${g >= 0 ? '+' : ''}${g}%`;
+  const renderBoard = (rows) => {
+    document.getElementById('board').innerHTML = rows.map(([n,c,m,g],i) =>
+      `<div class="row"><span class="rk">${String(i+1).padStart(2,'0')}</span><div class="nm"><strong>${esc(n)}</strong><span>${esc(c)}</span></div><div class="bar"><div style="width:${Number(m)}%"></div></div><span class="sc">${Number(m)}</span><span class="ch"${g < 0 ? ' style="color:#ef8f84"' : ''}>${esc(signed(g))}</span></div>`).join('');
+  };
+  renderBoard(trends);
+
+  // On the hosted site, swap the sample rows for the latest real snapshot (refreshed every 6 hours).
+  const ago = (iso) => {
+    const h = Math.round((Date.now() - new Date(iso).getTime()) / 3600000);
+    return h < 1 ? 'under an hour ago' : h < 48 ? `${h}h ago` : `${Math.round(h / 24)} days ago`;
+  };
+  fetch('data/snapshot.json', { cache: 'no-cache' })
+    .then(r => (r.ok ? r.json() : Promise.reject()))
+    .then(snap => {
+      if (snap?.stats?.data_mode !== 'live' || !snap.trends?.length) return;
+      const top = snap.trends.slice(0, 5);
+      renderBoard(top.map(t => [t.name, t.category, t.momentum, t.change_percent]));
+      document.getElementById('board-note').textContent = `Live data · updated ${ago(snap.generated_at)}`;
+      document.getElementById('top-name').textContent = top[0].name;
+      document.getElementById('top-score').textContent = `momentum ${top[0].momentum}`;
+      document.getElementById('river-note').textContent = `Illustration · current leader from live data, ${snap.stats.signals_collected.toLocaleString()} signals collected`;
+    })
+    .catch(() => {});   // no snapshot (local dev): keep the sample rows
 
   const feats = [
     ['Emerging signals','Small topics at least doubling week on week across two or more source types, with the reason shown.'],
