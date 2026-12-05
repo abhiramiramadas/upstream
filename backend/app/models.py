@@ -22,6 +22,10 @@ class Trend(SQLModel, table=True):
     is_emerging: bool = False
     signal_reason: str = ""
     is_demo: bool = False
+    explanation: str = ""          # 2-3 sentences with [n] citations into explanation_item_ids
+    explanation_item_ids: str = "" # comma-separated SourceItem ids, in citation order
+    explanation_model: str = ""    # which model wrote it, or "evidence-summary" when no AI key is set
+    explanation_key: str = ""      # hash of the evidence used, so unchanged trends aren't re-explained
     updated_at: datetime = Field(default_factory=utcnow)
 
 

@@ -161,10 +161,16 @@ def run_collection(
                 session.commit()
                 session.refresh(run)
                 runs.append(run)
+            rescore(session, now)
+            try:
+                from .explain import explain_trends
+                explain_trends(session, client)
+            except Exception:  # explanations are a bonus; never fail a collection over them
+                session.rollback()
+                log.exception("explanations failed")
         finally:
             if own_client:
                 client.close()
-        rescore(session, now)
         return runs
     finally:
         _lock.release()

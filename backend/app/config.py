@@ -41,3 +41,24 @@ def lookback_days() -> int:
 def collect_interval_minutes() -> int:
     """0 disables the background scheduler."""
     return int(os.getenv("COLLECT_INTERVAL_MINUTES", "0"))
+
+
+def anthropic_key() -> str | None:
+    return os.getenv("ANTHROPIC_API_KEY") or None
+
+
+def anthropic_model() -> str:
+    return os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
+
+
+def gemini_key() -> str | None:
+    return os.getenv("GEMINI_API_KEY") or None
+
+
+def gemini_model() -> str:
+    return os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+
+def explain_top_n() -> int:
+    """How many trends (by momentum) get an explanation each run; keeps AI cost bounded."""
+    return int(os.getenv("EXPLAIN_TOP_N", "12"))

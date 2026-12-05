@@ -27,6 +27,8 @@ class TrendRead(_UTC):
     is_emerging: bool
     signal_reason: str
     is_demo: bool
+    explanation: str = ""
+    explanation_model: str = ""
     updated_at: datetime
 
 
@@ -44,6 +46,7 @@ class SourceItemRead(_UTC):
 
 class TrendDetail(TrendRead):
     evidence: list[SourceItemRead]
+    citations: list[SourceItemRead] = []   # citations[n-1] is what "[n]" in the explanation points to
 
 
 class ActivityPoint(BaseModel):

@@ -57,9 +57,11 @@ Open the URL printed by Vite:
 - Landing page: https://abhiramiramadas.github.io/upstream-starter/
 - Dashboard: https://abhiramiramadas.github.io/upstream-starter/docs/app/
 
-GitHub Pages serves `main` from the repo root, and the root `index.html` redirects to the built site in `docs/`. The hosted dashboard has no backend, so it runs in demo mode with the sample data.
+The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (`data/items.json`), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
 
-After changing the frontend, rebuild the site and commit `docs/`:
+For model-written explanations on the hosted site, add an `ANTHROPIC_API_KEY` (or `GEMINI_API_KEY`) repository secret under Settings → Secrets and variables → Actions.
+
+GitHub Pages serves `main` from the repo root; the root `index.html` redirects to `docs/`. After changing the frontend, rebuild and commit `docs/` (the snapshot is kept):
 
 ```bash
 cd frontend
@@ -71,6 +73,7 @@ npm run build:pages
 2. **Match** — `topics.py` maps each item to topics from a curated keyword list (word-boundary, case-aware for acronyms like RAG and MCP). Edit `TOPICS` to track new areas.
 3. **Score** — `scoring.py` compares the last 7 days with the 7 before. Momentum (0–100) blends volume (45%, log-scaled), growth (35%) and spread across source types (20%), so a big but flat topic can't top the board on size alone.
 4. **Emerging Signals** — a topic is flagged when it has at least 3 mentions this week from 2+ source types and at least doubled (or is new). The reason is stored and shown.
+5. **Explain** — `explain.py` writes 2–3 sentences on why each top trend is moving, citing numbered evidence drawn from each source in turn. With `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` set, a model writes it; citations that point at nothing are stripped, and a reply with no valid citation is rejected. Without a key, a plain evidence summary is shown, labelled as such. Explanations are cached until a trend's evidence changes.
 
 Until the first successful collection the API serves illustrative sample data, clearly labelled; the first live collection replaces it.
 
@@ -80,7 +83,7 @@ Until the first successful collection the API serves illustrative sample data, c
 | GET | `/api/health` | Status and `data_mode` (`live` or `demo`) |
 | GET | `/api/stats` | Counts for the dashboard header |
 | GET | `/api/trends?category=&emerging=` | Topics with recent mentions, by momentum |
-| GET | `/api/trends/{id}` | One topic with its evidence items |
+| GET | `/api/trends/{id}` | One topic with its explanation, citations and evidence |
 | GET | `/api/signals` | Emerging Signals only |
 | GET | `/api/sources?topic=&source=&limit=` | Latest collected items |
 | GET | `/api/activity?days=7` | Items published per day |
@@ -101,10 +104,10 @@ The tests use recorded-shape fixtures for every source, so they run offline.
 ## Roadmap
 1. ~~Connect live sources: Hacker News, GitHub, arXiv and RSS.~~ Done
 2. ~~Calculate momentum from observable activity over time.~~ Done, plus Emerging Signals
-3. Add AI-generated explanations with citations to collected evidence.
+3. ~~AI-generated explanations with citations to collected evidence.~~ Done
 4. Embedding-based topic discovery, to find topics that aren't on the keyword list.
 5. Historical timelines, trend comparison and weekly reports.
-6. Deployment of the API, so the hosted dashboard can show live data.
+6. ~~Live data on the hosted dashboard.~~ Done, via a scheduled snapshot
 
 ## Important
-The hosted GitHub Pages dashboard has no backend, so it shows illustrative sample data. Scores are real only when the API has collected live data, and they measure attention in the sources collected, not the whole internet.
+Scores measure attention in the sources collected (Hacker News, the configured RSS feeds, arXiv and new GitHub repos), not the whole internet. Topic matching uses a keyword list, so it can miss or misfile items. If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.

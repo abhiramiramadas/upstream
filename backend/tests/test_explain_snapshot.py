@@ -1,0 +1,102 @@
+import json
+import httpx
+from sqlmodel import Session, select
+from app import explain
+from app.explain import clean_citations, explain_trends
+from app.models import Trend
+from app.pipeline import run_collection
+from app.snapshot import export_archive, export_snapshot, import_archive
+from sqlalchemy.pool import StaticPool
+from sqlmodel import create_engine
+from app.database import create_db_and_tables
+from .fixtures import NOW
+
+
+def collect(session, client):
+    return run_collection(session, ["hackernews", "rss", "arxiv", "github"], now=NOW, client=client)
+
+
+def test_clean_citations():
+    assert clean_citations("Agents are hot [1][9]. Tools too [2].", 3) == "Agents are hot [1]. Tools too [2]."
+    assert clean_citations("No sources at all.", 3) is None
+    assert clean_citations("Only bad [7].", 3) is None
+
+
+def test_without_key_writes_labelled_evidence_summary(session, client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    collect(session, client)
+    agents = session.exec(select(Trend).where(Trend.slug == "ai-agents")).one()
+    assert agents.explanation_model == "evidence-summary"
+    assert "[1]" in agents.explanation and agents.explanation_item_ids
+    assert explain_trends(session, client) == 0          # cached: evidence unchanged
+
+
+def test_ai_explanation_with_bad_citations_falls_back(session, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    calls = []
+
+    def handler(request):
+        if request.url.host == "api.anthropic.com":
+            calls.append(json.loads(request.content))
+            text = "Agent frameworks are spreading [1], with new toolkits on GitHub [2] and a stray cite [42]."
+            return httpx.Response(200, json={"content": [{"type": "text", "text": text}]})
+        from .conftest import handler as base
+        return base(request)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        collect(session, c)
+    agents = session.exec(select(Trend).where(Trend.slug == "ai-agents")).one()
+    assert calls and "Evidence (numbered)" in calls[0]["messages"][0]["content"]
+    assert agents.explanation_model == "claude-haiku-5-5"
+    assert "[42]" not in agents.explanation and "[2]" in agents.explanation
+
+
+def test_snapshot_and_archive_round_trip(session, client, tmp_path):
+    collect(session, client)
+    snap = json.loads(export_snapshot(session, tmp_path / "docs").read_text())
+    assert snap["stats"]["data_mode"] == "live" and snap["trends"]
+    first = snap["trends"][0]
+    detail = snap["details"][str(first["id"])]
+    assert detail["evidence"] and detail["citations"] and detail["explanation"]
+    assert export_archive(session, tmp_path / "items.json") > 0
+
+    fresh = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    create_db_and_tables(fresh)
+    with Session(fresh) as s2:
+        assert import_archive(s2, tmp_path / "items.json") == export_archive(session, tmp_path / "again.json")
+        agents = s2.exec(select(Trend).where(Trend.slug == "ai-agents")).one()
+        assert agents.explanation                          # carried over, no re-explaining needed
+        assert import_archive(s2, tmp_path / "items.json") == 0   # idempotent
+
+
+def test_adds_missing_columns_without_wiping_data(tmp_path):
+    from sqlalchemy import text
+    eng = create_engine(f"sqlite:///{tmp_path}/old.db")
+    create_db_and_tables(eng)
+    with eng.begin() as conn:
+        conn.execute(text('ALTER TABLE trend DROP COLUMN "explanation_key"'))
+        conn.execute(text("INSERT INTO collectionrun (source, started_at, fetched, new_items, error) VALUES ('x', '2026-01-01', 1, 1, '')"))
+    create_db_and_tables(eng)
+    with eng.begin() as conn:
+        cols = [r[1] for r in conn.execute(text("PRAGMA table_info(trend)"))]
+        assert "explanation_key" in cols
+        assert conn.execute(text("SELECT count(*) FROM collectionrun")).scalar() == 1
+
+
+def test_evidence_mixes_sources(session, client):
+    collect(session, client)
+    agents = session.exec(select(Trend).where(Trend.slug == "ai-agents")).one()
+    sources = [i.source for i in explain.evidence_for(session, agents)]
+    assert sources[0] == "GitHub" and len(set(sources[:3])) == 3   # not three GitHub repos in a row
+
+
+def test_cli_prints_results(engine, monkeypatch, capsys, client):
+    from app import collect as cli
+    monkeypatch.setattr(cli, "engine", engine)
+    monkeypatch.setattr(cli, "create_db_and_tables", lambda: None)
+    real = cli.run_collection
+    monkeypatch.setattr(cli, "run_collection", lambda s, names: real(s, names, now=NOW, client=client))
+    assert cli.main(["hackernews", "github"]) == 0
+    out = capsys.readouterr().out
+    assert "hackernews  4 fetched, 4 new" in out and "github" in out
