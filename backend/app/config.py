@@ -56,7 +56,13 @@ def gemini_key() -> str | None:
 
 
 def gemini_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    # Flash-Lite has the roomiest free tier (hundreds of requests a day, ~10 a minute).
+    return os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+
+def gemini_min_interval() -> float:
+    """Seconds between Gemini calls, to stay under free-tier per-minute limits."""
+    return float(os.getenv("GEMINI_MIN_INTERVAL", "7"))
 
 
 def explain_top_n() -> int:

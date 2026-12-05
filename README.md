@@ -59,7 +59,7 @@ Open the URL printed by Vite:
 
 The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (kept on the `upstream-data` branch as a single commit that is replaced each run, so it never grows the repo's history), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
 
-For model-written explanations on the hosted site, add an `ANTHROPIC_API_KEY` (or `GEMINI_API_KEY`) repository secret under Settings → Secrets and variables → Actions.
+For model-written explanations on the hosted site, add a `GEMINI_API_KEY` repository secret under Settings → Secrets and variables → Actions. A free key from Google AI Studio is enough: UPSTREAM uses Gemini 3.5 Flash-Lite, makes at most ~12 calls per run, spaces them 7 seconds apart, and stops for the run at the first quota or key error, keeping any explanation it already has. `ANTHROPIC_API_KEY` works too (Claude Haiku, paid).
 
 GitHub Pages serves `main` from the repo root; the root `index.html` redirects to `docs/`. After changing the frontend, rebuild and commit `docs/` (the snapshot is kept):
 

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import hashlib
 import logging
 import re
+import time
 import httpx
 from sqlmodel import Session, select
 from . import config
@@ -33,6 +34,10 @@ In 2-3 plain sentences, explain what is happening in this topic and why it is ge
 using ONLY the evidence above. Cite every claim with the evidence number in square brackets, like [2].
 Do not invent facts, names or numbers that are not in the evidence. If the evidence is thin or mixed,
 say so. Reply with the sentences only."""
+
+
+class QuotaExhausted(Exception):
+    """The model provider refused for quota or rate reasons; stop calling it this run."""
 
 
 @dataclass
@@ -103,14 +108,26 @@ def _ask_anthropic(client: httpx.Client, prompt: str) -> str:
     response = client.post("https://api.anthropic.com/v1/messages", headers={
         "x-api-key": config.anthropic_key(), "anthropic-version": "2023-06-01", "content-type": "application/json",
     }, json={"model": config.anthropic_model(), "max_tokens": 400, "messages": [{"role": "user", "content": prompt}]})
+    if response.status_code in (402, 429):
+        raise QuotaExhausted("Anthropic credit or rate limit reached")
     response.raise_for_status()
     return "".join(block.get("text", "") for block in response.json().get("content", []))
 
 
+_last_gemini_call = 0.0
+
+
 def _ask_gemini(client: httpx.Client, prompt: str) -> str:
+    global _last_gemini_call
+    wait = config.gemini_min_interval() - (time.monotonic() - _last_gemini_call)
+    if wait > 0:
+        time.sleep(wait)
+    _last_gemini_call = time.monotonic()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{config.gemini_model()}:generateContent"
     response = client.post(url, headers={"x-goog-api-key": config.gemini_key()},
                            json={"contents": [{"parts": [{"text": prompt}]}]})
+    if response.status_code == 429:
+        raise QuotaExhausted("Gemini quota or rate limit reached")
     response.raise_for_status()
     candidates = response.json().get("candidates") or [{}]
     return "".join(p.get("text", "") for p in candidates[0].get("content", {}).get("parts", []))
@@ -135,6 +152,10 @@ def explain_trend(client: httpx.Client, trend: Trend, items: list[SourceItem]) -
             if text:
                 return Explanation(text, [i.id for i in items], model)
             log.warning("explanation for %s had no valid citations; using evidence summary", trend.slug)
+        except httpx.HTTPStatusError as exc:
+            if 400 <= exc.response.status_code < 500:   # bad key, unknown model, no access: same for every call
+                raise QuotaExhausted(f"model provider refused ({exc.response.status_code})") from exc
+            log.warning("explanation for %s failed (%s); using evidence summary", trend.slug, exc)
         except httpx.HTTPError as exc:
             log.warning("explanation for %s failed (%s); using evidence summary", trend.slug, exc)
     return Explanation(summarise_without_ai(trend, items), [i.id for i in items], SUMMARY_MODEL)
@@ -148,6 +169,7 @@ def explain_trends(session: Session, client: httpx.Client) -> int:
     ).all()
     model = current_model()
     written = 0
+    quota_hit = False
     for trend in trends:
         items = evidence_for(session, trend)
         if not items:
@@ -155,7 +177,17 @@ def explain_trends(session: Session, client: httpx.Client) -> int:
         key = evidence_key(items, model)
         if key == trend.explanation_key:
             continue
-        result = explain_trend(client, trend, items)
+        if quota_hit or model == SUMMARY_MODEL:
+            result = Explanation(summarise_without_ai(trend, items), [i.id for i in items], SUMMARY_MODEL)
+        else:
+            try:
+                result = explain_trend(client, trend, items)
+            except QuotaExhausted as exc:
+                log.warning("%s; no more model calls this run", exc)
+                quota_hit = True
+                result = Explanation(summarise_without_ai(trend, items), [i.id for i in items], SUMMARY_MODEL)
+        if quota_hit and trend.explanation and trend.explanation_model != SUMMARY_MODEL:
+            continue   # keep the existing model-written explanation; retry next run
         trend.explanation = result.text
         trend.explanation_item_ids = ",".join(map(str, result.item_ids))
         trend.explanation_model = result.model

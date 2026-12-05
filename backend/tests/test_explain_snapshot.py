@@ -115,3 +115,61 @@ def test_evidence_reaches_sources_without_engagement(session, client):
         session.add(TrendItemLink(trend_id=agents.id, item_id=item.id))
     session.commit()
     assert "arXiv" in {i.source for i in explain.evidence_for(session, agents)}
+
+
+def _gemini_client(replies):
+    """Mock transport: source APIs from conftest, Gemini answers from `replies` in order."""
+    from .conftest import handler as base
+    calls = []
+
+    def handler(request):
+        if request.url.host == "generativelanguage.googleapis.com":
+            calls.append(request.url.path)
+            status, text = replies[min(len(calls), len(replies)) - 1]
+            if status != 200:
+                return httpx.Response(status, json={"error": {"message": "quota"}})
+            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]})
+        return base(request)
+    return httpx.Client(transport=httpx.MockTransport(handler)), calls
+
+
+def test_gemini_free_tier_paced_and_quota_safe(session, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    sleeps = []
+    monkeypatch.setattr(explain.time, "sleep", sleeps.append)
+
+    # first pass: Gemini writes cited explanations, and calls are spaced out
+    client, calls = _gemini_client([(200, "Agent toolkits are multiplying [1] and papers follow [2].")])
+    with client:
+        collect(session, client)
+    agents = session.exec(select(Trend).where(Trend.slug == "ai-agents")).one()
+    assert agents.explanation_model == "gemini-3.5-flash-lite" and "[1]" in agents.explanation
+    assert calls[0].endswith("/models/gemini-3.5-flash-lite:generateContent")
+    assert len(sleeps) >= len(calls) - 1 and all(0 < w <= 7 for w in sleeps)
+    good = agents.explanation
+
+    # the evidence changes, then the quota runs out: the good explanation must survive
+    from app.models import SourceItem, TrendItemLink
+    item = SourceItem(external_id="hn:999", canonical_url="https://e.example/new", title="New AI agents framework",
+                      source="Hacker News", url="https://e.example/new", engagement=10**6, published_at=NOW)
+    session.add(item); session.flush()
+    session.add(TrendItemLink(trend_id=agents.id, item_id=item.id)); session.commit()
+    client, calls = _gemini_client([(429, "")])
+    with client:
+        explain_trends(session, client)
+    session.refresh(agents)
+    assert agents.explanation == good          # not downgraded to a summary
+    assert len(calls) == 1                     # stopped calling after the first 429
+
+
+def test_quota_hit_still_gives_new_trends_a_summary(session, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(explain.time, "sleep", lambda s: None)
+    client, calls = _gemini_client([(429, "")])
+    with client:
+        collect(session, client)
+    explained = session.exec(select(Trend).where(Trend.explanation != "")).all()
+    assert explained and all(t.explanation_model == "evidence-summary" for t in explained)
+    assert len(calls) == 1
