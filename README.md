@@ -42,12 +42,15 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite (normally http://localhost:5173).
+Open the URL printed by Vite:
+- Landing page: http://localhost:5173/
+- Dashboard: http://localhost:5173/app/
 
 ## Environment
 The first milestone runs without API keys. Copy `backend/.env.example` to `backend/.env` when you are ready to add integrations.
 
 ## Current status
+- Landing page (`frontend/index.html`) introducing the project, pipeline and roadmap
 - Dashboard UI with sample trend data
 - FastAPI endpoints for health, trends, and source items
 - SQLite persistence and automatic sample-data seeding
