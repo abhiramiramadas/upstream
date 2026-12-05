@@ -118,10 +118,11 @@ The tests use recorded-shape fixtures for every source, so they run offline.
 1. ~~Connect live sources: Hacker News, GitHub, arXiv and RSS.~~ Done
 2. ~~Calculate momentum from observable activity over time.~~ Done, plus Emerging Signals
 3. ~~AI-generated explanations with citations to collected evidence.~~ Done
-4. ~~Topic discovery~~ Done for names and phrases (New on the radar); next: embedding-based clustering, to find topics by meaning.
+4. ~~Topic discovery~~ Done: rising names and phrases, plus groups found by meaning with local embeddings (New on the radar)
 5. ~~Historical timelines, trend comparison and weekly reports.~~ Done, plus a watchlist
 6. ~~Live data on the hosted dashboard.~~ Done, via a scheduled snapshot
 7. ~~Alerts~~ Done: since-your-last-visit changes in the dashboard, and an RSS feed (`docs/data/alerts.json` → `alerts.xml`)
+8. Next: topic matching by meaning, using the same embeddings to file items under existing topics even when they use different words.
 
 ## Important
 Scores measure attention in the sources collected (Hacker News, the configured RSS feeds, arXiv and new GitHub repos), not the whole internet. Topic matching uses a keyword list, so it can miss or misfile items. If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.

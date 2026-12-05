@@ -323,8 +323,9 @@ npm run dev
     ['done','Explanations with citations','Model-written explanations (Claude or Gemini) that cite the collected evidence; invalid citations are stripped.'],
     ['done','Always-on collection','A scheduled GitHub Action collects every 6 hours and publishes a snapshot, so the hosted dashboard shows real data.'],
     ['done','Discovery, history and weekly reports','New-on-the-radar phrases, daily timelines kept for a year, comparisons, a watchlist and a permanent weekly report.'],
-    ['now','Semantic topic discovery','Embedding-based clustering, so new topics are found by meaning as well as by name.'],
-    ['done','Alerts','Since-your-last-visit changes for followed trends, and an RSS feed of new signals, stories and reports.']
+    ['done','Semantic topic discovery','A small local embedding model groups items by meaning, so new topics are found even when they share no keywords.'],
+    ['done','Alerts','Since-your-last-visit changes for followed trends, and an RSS feed of new signals, stories and reports.'],
+    ['now','Topic matching by meaning','Use the same embeddings to file items under existing topics even when they use different words.']
   ];
   document.getElementById('road').innerHTML = road.map(([s,t,d]) =>
     `<div class="ms ${s}"><h3>${t}${s==='done'?'<span class="tag live"><i></i>Shipped</span>':s==='now'?'<span class="tag next"><i></i>In progress</span>':''}</h3><p>${d}</p></div>`).join('');
