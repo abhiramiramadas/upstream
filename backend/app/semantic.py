@@ -96,7 +96,8 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
                                                  SourceItem.is_demo == False)  # noqa: E712
                         .order_by(SourceItem.published_at.desc()).limit(MAX_ITEMS)).all()
     current = [i for i in rows if i.published_at > now - window and not i.topic]
-    previous = [i for i in rows if i.published_at <= now - window and i.source in comparable]
+    # both weeks are measured the same way: unmatched items, compared with the group's seed item
+    previous = [i for i in rows if i.published_at <= now - window and i.source in comparable and not i.topic]
     if len(current) < MIN_GROUP:
         return []
 
@@ -108,7 +109,9 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
     near = (cur @ cur.T) >= SIMILARITY
     alive = np.ones(len(current), dtype=bool)
     all_df = Counter(t for i in rows for t in terms(headline(i)))
-    phrase_sets = [set(map(int, d.item_ids.split(","))) for d in session.exec(select(Discovery)).all() if d.item_ids]
+    phrases = session.exec(select(Discovery)).all()
+    phrase_sets = [set(map(int, d.item_ids.split(","))) for d in phrases if d.item_ids]
+    phrase_terms = [w for d in phrases for w in [d.term.lower(), *d.related.lower().split(",")] if w]
 
     groups = []
     while True:
@@ -122,7 +125,7 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
         sources = {i.source for i in items}
         centre = cur[members].mean(axis=0)
         centre /= max(np.linalg.norm(centre), 1e-9)
-        before = int(((prev @ centre) >= SIMILARITY).sum()) if len(prev) else 0
+        before = int(((prev @ cur[seed]) >= SIMILARITY).sum()) if len(prev) else 0
         n = len(items)
         label = _label([texts_cur[m] for m in members], all_df, len(rows))
         log.info("semantic group: %d items vs %d before, %s, label=%r, e.g. %r",
@@ -135,6 +138,9 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
         ids = {i.id for i in items}
         if any(len(ids & s) / min(len(ids), len(s)) >= 0.5 for s in phrase_sets):
             continue   # same story as a phrase discovery
+        words = set((label or "").replace(" · ", " ").lower().split())
+        if any(words & set(t.split()) for t in phrase_terms):
+            continue   # named the same as a phrase discovery
         order = sorted(range(n), key=lambda k: -float(cur[members[k]] @ centre))   # most typical first
         groups.append((n - before, label, [items[k] for k in order], before, sources))
 
