@@ -3,21 +3,54 @@ from typing import Optional
 from sqlmodel import SQLModel, Field
 
 
+def utcnow() -> datetime:
+    """Naive UTC timestamp (SQLite stores no timezone)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class Trend(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
+    slug: str = Field(index=True, unique=True)
     name: str = Field(index=True)
     category: str
     summary: str
-    momentum: int
-    mentions: int
-    change_percent: float
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    momentum: int = 0
+    mentions: int = 0            # mentions in the current window
+    previous_mentions: int = 0   # mentions in the window before it
+    change_percent: float = 0.0
+    source_count: int = 0
+    is_emerging: bool = False
+    signal_reason: str = ""
+    is_demo: bool = False
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 class SourceItem(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
+    external_id: str = Field(index=True, unique=True)
+    canonical_url: str = Field(index=True, unique=True)
     title: str
-    source: str
+    source: str = Field(index=True)
     url: str
-    topic: str
-    published_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    summary: str = ""
+    author: str = ""
+    engagement: int = 0          # points, stars, comments: whatever the source offers
+    topic: str = ""              # name of the strongest matching trend, for display
+    is_demo: bool = False
+    published_at: datetime = Field(default_factory=utcnow, index=True)
+    collected_at: datetime = Field(default_factory=utcnow)
+
+
+class TrendItemLink(SQLModel, table=True):
+    trend_id: int = Field(foreign_key="trend.id", primary_key=True)
+    item_id: int = Field(foreign_key="sourceitem.id", primary_key=True)
+
+
+class CollectionRun(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    source: str
+    started_at: datetime = Field(default_factory=utcnow)
+    finished_at: Optional[datetime] = None
+    fetched: int = 0
+    new_items: int = 0
+    error: str = ""

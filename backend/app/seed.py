@@ -1,37 +1,37 @@
+"""Illustrative starter data, shown only until the first live collection."""
+from datetime import timedelta
 from sqlmodel import Session, select
-from .models import Trend, SourceItem
+from .models import SourceItem, Trend, TrendItemLink, utcnow
+from .pipeline import ensure_topics, has_live_data
 
-DEMO_TRENDS = [
-    Trend(name="AI Agents", category="Artificial Intelligence",
-          summary="Systems that can plan and execute multi-step tasks using tools.",
-          momentum=92, mentions=1840, change_percent=38.4),
-    Trend(name="Small Language Models", category="Artificial Intelligence",
-          summary="Compact models designed for efficient local and specialised inference.",
-          momentum=84, mentions=1120, change_percent=24.8),
-    Trend(name="AI Coding Tools", category="Developer Tools",
-          summary="Tools that assist with code generation, review, testing and maintenance.",
-          momentum=81, mentions=965, change_percent=19.2),
-    Trend(name="Open Source Robotics", category="Robotics",
-          summary="Accessible robotics hardware and software ecosystems gaining contributors.",
-          momentum=73, mentions=610, change_percent=15.7),
-    Trend(name="Synthetic Data", category="Data & Infrastructure",
-          summary="Artificially generated datasets used to train and evaluate models.",
-          momentum=67, mentions=420, change_percent=9.6),
-]
+DEMO_SCORES = {
+    # slug: (momentum, mentions, change_percent)
+    "ai-agents": (92, 1840, 38.4),
+    "small-language-models": (84, 1120, 24.8),
+    "ai-coding-tools": (81, 965, 19.2),
+    "open-source-robotics": (73, 610, 15.7),
+    "synthetic-data": (67, 420, 9.6),
+}
 
 DEMO_ITEMS = [
-    SourceItem(title="A practical guide to building reliable AI agents", source="Hacker News",
-               url="https://news.ycombinator.com/", topic="AI Agents"),
-    SourceItem(title="Open models and efficient inference are evolving quickly", source="Research",
-               url="https://arxiv.org/", topic="Small Language Models"),
-    SourceItem(title="New developer workflows for AI-assisted code review", source="GitHub",
-               url="https://github.com/trending", topic="AI Coding Tools"),
+    ("A practical guide to building reliable AI agents", "Hacker News", "https://news.ycombinator.com/", "ai-agents"),
+    ("Open models and efficient inference are evolving quickly", "arXiv", "https://arxiv.org/", "small-language-models"),
+    ("New developer workflows for AI-assisted code review", "GitHub", "https://github.com/trending", "ai-coding-tools"),
 ]
 
 
-def seed_if_empty(session: Session):
-    if not session.exec(select(Trend)).first():
-        session.add_all(DEMO_TRENDS)
-    if not session.exec(select(SourceItem)).first():
-        session.add_all(DEMO_ITEMS)
+def seed_if_empty(session: Session) -> None:
+    trends = ensure_topics(session)
+    if has_live_data(session) or session.exec(select(SourceItem.id)).first():
+        return
+    for slug, (momentum, mentions, change) in DEMO_SCORES.items():
+        t = trends[slug]
+        t.momentum, t.mentions, t.change_percent, t.source_count, t.is_demo = momentum, mentions, change, 3, True
+    now = utcnow()
+    for i, (title, source, url, slug) in enumerate(DEMO_ITEMS):
+        item = SourceItem(external_id=f"demo:{i}", canonical_url=f"demo://{i}", title=title, source=source,
+                          url=url, topic=trends[slug].name, is_demo=True, published_at=now - timedelta(hours=i))
+        session.add(item)
+        session.flush()
+        session.add(TrendItemLink(trend_id=trends[slug].id, item_id=item.id))
     session.commit()
