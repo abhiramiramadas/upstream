@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "build:pages": "vite build --base ./ --outDir ../docs --emptyOutDir"
+    "build:pages": "node -e \"require('fs').rmSync('../docs/assets',{recursive:true,force:true})\" && vite build --base ./ --outDir ../docs --emptyOutDir=false"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

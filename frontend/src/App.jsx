@@ -4,6 +4,8 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { demoActivity, demoSources, demoTrends } from "./data";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+// Written every 6 hours by .github/workflows/collect.yml; used when the API isn't reachable.
+const SNAPSHOT = import.meta.env.VITE_SNAPSHOT_URL || "../data/snapshot.json";
 
 const pad = (n) => String(n ?? 0).padStart(2, "0");
 const signed = (n) => `${n >= 0 ? "+" : ""}${n}%`;
@@ -28,6 +30,15 @@ async function getJSON(path, options) {
   return response.json();
 }
 
+function Explanation({ text, citations }) {
+  const parts = text.split(/(\[\d+\])/g);
+  return <p className="explanation">{parts.map((part, i) => {
+    const m = part.match(/^\[(\d+)\]$/);
+    const item = m && citations[Number(m[1]) - 1];
+    return item ? <a key={i} className="cite" href={item.url} target="_blank" rel="noreferrer" title={item.title}>{m[1]}</a> : part;
+  })}</p>;
+}
+
 function Stat({ label, value, note, icon: Icon }) {
   return <div className="stat-card">
     <div className="stat-top"><span>{label}</span><Icon size={17} /></div>
@@ -46,7 +57,8 @@ function App() {
   const [sources, setSources] = useState(demoSources);
   const [activity, setActivity] = useState(demoActivity);
   const [stats, setStats] = useState(null);
-  const [mode, setMode] = useState("connecting"); // connecting | offline | demo | live
+  const [mode, setMode] = useState("connecting"); // connecting | offline | snapshot | demo | live
+  const [snapshot, setSnapshot] = useState(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [selected, setSelected] = useState(null);
@@ -65,7 +77,18 @@ function App() {
       setActivity(activityData);
       setMode(statsData.data_mode);
     } catch {
-      setMode("offline");
+      try {
+        const snap = await fetch(SNAPSHOT, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(); return r.json(); });
+        if (snap.stats?.data_mode !== "live") throw new Error("snapshot has no live data");
+        setSnapshot(snap);
+        setStats(snap.stats);
+        setTrends(snap.trends);
+        setSources(snap.sources);
+        setActivity(snap.activity);
+        setMode("snapshot");
+      } catch {
+        setMode("offline");
+      }
     }
   }, []);
 
@@ -81,10 +104,11 @@ function App() {
   useEffect(() => {
     setDetail(null);
     if (!selected || mode === "offline") return;
+    if (mode === "snapshot") { setDetail(snapshot?.details?.[selected.id] || { evidence: [], citations: [] }); return; }
     let active = true;
     getJSON(`/api/trends/${selected.id}`).then(d => active && setDetail(d)).catch(() => {});
     return () => { active = false; };
-  }, [selected, mode]);
+  }, [selected, mode, snapshot]);
 
   async function collectNow() {
     setCollecting(true);
@@ -100,7 +124,8 @@ function App() {
     }
   }
 
-  const live = mode === "live";
+  const live = mode === "live" || mode === "snapshot";
+  const canCollect = mode === "live" || mode === "demo";
   const ranked = useMemo(() => [...trends].sort((a, b) => b.momentum - a.momentum), [trends]);
   const rankOf = useMemo(() => new Map(ranked.map((t, i) => [t.id, i + 1])), [ranked]);
   const emerging = useMemo(() => trends.filter(t => t.is_emerging).sort((a, b) => b.change_percent - a.change_percent), [trends]);
@@ -113,7 +138,7 @@ function App() {
     `${t.name} ${t.category} ${t.summary}`.toLowerCase().includes(query.toLowerCase())
   ), [ranked, category, query]);
 
-  const pill = { connecting: "Connecting", offline: "Offline · sample data", demo: "Connected · demo data", live: "Live data" }[mode];
+  const pill = { connecting: "Connecting", offline: "Offline · sample data", snapshot: `Snapshot · ${ago(snapshot?.generated_at)}`, demo: "Connected · demo data", live: "Live data" }[mode];
   const signalsValue = stats ? stats.signals_collected : trends.reduce((s, t) => s + (t.mentions || 0), 0);
   const sourceCount = stats ? stats.data_sources : new Set(sources.map(s => s.source)).size;
 
@@ -122,6 +147,7 @@ function App() {
     offline: ["You're viewing the bundled sample data.", "The UPSTREAM API isn't reachable from here. Run the backend locally and click Collect now to pull live Hacker News, RSS, arXiv and GitHub data."],
     demo: ["Connected — no live data yet.", "Scores below are illustrative. Click Collect now to pull real posts, papers and repos; the first collection replaces the sample data."],
     live: ["Live signals.", `Momentum is measured from collected mentions: the last 7 days against the 7 before. Last collected ${ago(stats?.last_collected_at) || "—"}.`],
+    snapshot: ["Live snapshot.", `Real data from Hacker News, RSS, arXiv and GitHub, collected automatically every 6 hours. This copy was made ${ago(snapshot?.generated_at)}; run the backend locally to collect on demand.`],
   }[mode];
 
   return <div className="app-shell">
@@ -147,7 +173,7 @@ function App() {
         <div className="breadcrumb">Workspace <span>/</span> <b>Overview</b></div>
         <div className="top-actions">
           <span className={`api-pill ${live ? "online" : ""}`}><i/> {pill}</span>
-          {mode !== "offline" && mode !== "connecting" && <button className="collect-button" onClick={collectNow} disabled={collecting}>
+          {canCollect && <button className="collect-button" onClick={collectNow} disabled={collecting}>
             <RefreshCw size={15} className={collecting ? "spin" : ""}/> {collecting ? "Collecting…" : "Collect now"}
           </button>}
         </div>
@@ -230,6 +256,11 @@ function App() {
       <p className="modal-category">{selected.category}</p>
       <p>{selected.summary}</p>
       {selected.is_emerging && <div className="notice modal-notice"><Zap size={17}/><span>Flagged because: {selected.signal_reason}.</span></div>}
+      {live && detail?.explanation && <div className="explain-box">
+        <h3>Why it's moving</h3>
+        <Explanation text={detail.explanation} citations={detail.citations || []}/>
+        <span className="explain-by">{detail.explanation_model === "evidence-summary" ? "Summary of the evidence · no AI model configured" : `Written by ${detail.explanation_model} from the evidence below · numbers link to sources`}</span>
+      </div>}
       <div className="modal-metrics">
         <div><strong>{selected.momentum}/100</strong><span>{live ? "Momentum" : "Demo momentum"}</span></div>
         <div><strong>{selected.mentions.toLocaleString()}</strong><span>{live ? `This week (last: ${selected.previous_mentions})` : "Illustrative mentions"}</span></div>

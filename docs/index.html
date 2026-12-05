@@ -82,7 +82,7 @@ p{margin:0}a{color:inherit}
     <h1>See what's coming <span>before it arrives.</span></h1>
     <p class="lede">UPSTREAM watches where new ideas first surface — Hacker News threads, GitHub repos, arXiv papers, RSS — and shows you which topics are gathering momentum, with the evidence behind every call.</p>
     <div class="cta">
-      <a class="btn primary demo-link" href="app/">Open the live demo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn primary demo-link" href="app/">Open the live dashboard <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       <a class="btn ghost" href="https://github.com/abhiramiramadas/upstream-starter">View on GitHub</a>
     </div>
   </div>
@@ -137,7 +137,7 @@ p{margin:0}a{color:inherit}
   <div class="wrap">
     <div class="kicker">How it works</div>
     <h2 class="h2">From scattered signals to one clear picture.</h2>
-    <p class="lede">Every trend is built from collected evidence, not vibes. Collection, topic matching and momentum scoring run today; AI explanations are next.</p>
+    <p class="lede">Every trend is built from collected evidence, not vibes. All four stages run today, every 6 hours, and the results publish to the live dashboard.</p>
     <div class="steps" id="steps"></div>
   </div>
 </section>
@@ -193,7 +193,7 @@ p{margin:0}a{color:inherit}
   <div class="wrap">
     <div class="kicker">Roadmap</div>
     <h2 class="h2">Honest about where it stands.</h2>
-    <p class="lede">Run the backend and the dashboard measures real activity. The hosted demo has no backend, so it shows sample data.</p>
+    <p class="lede">The hosted dashboard shows real data, refreshed every 6 hours. Run the backend locally to collect on demand.</p>
     <div class="road" id="road"></div>
   </div>
 </section>
@@ -264,7 +264,7 @@ npm run dev
     ['collect','Collect','Hacker News, RSS, arXiv and GitHub, with timeouts, deduplication by URL and a spam filter for star-farmed repos.',true],
     ['extract','Match','Map every item to topics, so “AI agents” and “agentic workflows” land in the same place.',true],
     ['score','Score','Momentum from this week against last: volume, growth and spread across sources, on a 0–100 scale.',true],
-    ['explain','Explain','AI-written summaries of why a topic is rising, each one citing the collected evidence behind it.',false]
+    ['explain','Explain','Short explanations of why a topic is moving, every sentence citing the posts and papers behind it.',true]
   ];
   document.getElementById('steps').innerHTML = steps.map(([k,t,d,l]) => `<div class="step">${svg(k)}<h3>${t}</h3><p>${d}</p>${tag(l)}</div>`).join('');
 
@@ -284,7 +284,7 @@ npm run dev
     ['Signal activity chart','Seven-day view of collected signals.'],
     ['Evidence for every trend','Open any trend to see the posts, papers and repos behind its score.'],
     ['Collect now','Pull fresh data from every source with one click, or on a schedule.'],
-    ['Works offline','Falls back to a bundled sample dataset when the API is not running.']
+    ['Explained, with sources','Each trend says why it is moving, and every claim links to the item it came from.']
   ];
   document.getElementById('feats').innerHTML = feats.map(([b,s]) => `<li>${svg('check',20)}<div><b>${b}</b><span>${s}</span></div></li>`).join('');
 
@@ -292,9 +292,10 @@ npm run dev
     ['done','Dashboard, API and sample data','React dashboard, FastAPI endpoints for health, trends and sources, SQLite persistence with automatic seeding.'],
     ['done','Live sources','Hacker News, RSS, arXiv and GitHub collectors with deduplication and per-source error reporting.'],
     ['done','Measured momentum and Emerging Signals','Scores from real mentions over time, replacing demo values, and flags for small topics that are accelerating.'],
-    ['now','Explanations with citations','AI-generated summaries of why a topic is rising, each citing the collected evidence.'],
-    ['','Topic discovery','Embedding-based clustering to find topics nobody put on the list.'],
-    ['','Scheduling, tests and deployment','Scheduled collection, a test suite and a hosted deployment.']
+    ['done','Explanations with citations','Model-written explanations (Claude or Gemini) that cite the collected evidence; invalid citations are stripped.'],
+    ['done','Always-on collection','A scheduled GitHub Action collects every 6 hours and publishes a snapshot, so the hosted dashboard shows real data.'],
+    ['now','Topic discovery','Embedding-based clustering to find topics nobody put on the list.'],
+    ['','Timelines and weekly reports','Trend history, side-by-side comparison and a weekly digest.']
   ];
   document.getElementById('road').innerHTML = road.map(([s,t,d]) =>
     `<div class="ms ${s}"><h3>${t}${s==='done'?'<span class="tag live"><i></i>Shipped</span>':s==='now'?'<span class="tag next"><i></i>In progress</span>':''}</h3><p>${d}</p></div>`).join('');
