@@ -23,7 +23,7 @@ EVIDENCE_LIMIT = 8
 SUMMARY_MODEL = "evidence-summary"
 _CITE = re.compile(r"\[(\d+)\]")
 
-PROMPT_VERSION = 2   # bump when the prompt changes, so cached explanations are rewritten
+PROMPT_VERSION = 3   # bump when the prompt changes, so cached explanations are rewritten
 
 PROMPT = """You are the analyst for UPSTREAM, a technology trend tracker.
 Topic: {name} ({category})
@@ -34,7 +34,9 @@ Evidence (numbered):
 {evidence}
 
 In 2-3 plain sentences, explain what is happening in this topic, using ONLY the evidence above.
-Cite every claim with its evidence number in square brackets, one number per bracket, like [2] or [2][5].
+The mention counts and the change are already shown next to your text: do not repeat them, and start
+with what is happening. Cite each claim with the one or two evidence numbers that support it, one number
+per bracket, like [2] or [2][5]. Cite only evidence numbers, never anything else in brackets.
 Describe momentum only as the week-over-week change above supports: do not call the topic surging,
 booming, rapidly growing or declining unless that figure says so. Do not invent facts, names or numbers
 that are not in the evidence. If the evidence is thin or mixed, say so. Reply with the sentences only."""
@@ -107,9 +109,20 @@ def _split_groups(text: str) -> str:
     return _GROUP.sub(expand, text)
 
 
+_NON_NUMERIC_CITE = re.compile(r"\s*\[(?![\d,;\s–-]+\])[^\[\]\n]{1,40}\]")
+_RUN = re.compile(r"(?:\[\d+\]){4,}")
+MAX_RUN = 3
+
+
 def clean_citations(text: str, count: int) -> str | None:
-    """Drop citations outside 1..count; reject text that cites nothing valid."""
+    """Normalise citations, drop invalid ones, and reject text that cites nothing valid.
+
+    Grouped citations are split; bracketed non-citations the model invents ("[topic data]")
+    are removed; a run of more than MAX_RUN citations is trimmed to its first MAX_RUN.
+    """
     text = _split_groups(text)
+    text = _NON_NUMERIC_CITE.sub("", text)
+    text = _RUN.sub(lambda m: "".join(re.findall(r"\[\d+\]", m.group(0))[:MAX_RUN]), text)
     valid = [int(n) for n in _CITE.findall(text) if 1 <= int(n) <= count]
     if not valid:
         return None

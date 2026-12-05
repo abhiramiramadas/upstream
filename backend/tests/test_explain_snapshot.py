@@ -196,3 +196,8 @@ def test_prompt_carries_real_growth(session, client, monkeypatch):
         collect(session, c)
     agents_prompt = next(p for p in prompts if "Topic: AI Agents" in p)
     assert "Week-over-week change: +" in agents_prompt and "do not call the topic surging" in agents_prompt
+
+
+def test_invented_brackets_and_citation_dumps_are_cleaned():
+    text = "Mentions rose [UPSTREAM topic data]. Many projects [1][2][3][4][5][6][7][8] and a release [4]."
+    assert clean_citations(text, 8) == "Mentions rose. Many projects [1][2][3] and a release [4]."
