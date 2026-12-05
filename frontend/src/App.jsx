@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Database, FileText, GitCompare, Github, Layers3, Newspaper, Radar, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, Bell, Star, BookOpen, CircleHelp, Database, FileText, GitCompare, Github, Layers3, Newspaper, Radar, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { demoActivity, demoSources, demoTrends } from "./data";
 import { AlertsPanel, Compare, Discoveries, FollowButton, Reports, Sparkline, Timeline, useFollowing, useSinceLastVisit } from "./features";
@@ -185,8 +185,7 @@ function App() {
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><Radio size={20}/></div><div><strong>UPSTREAM</strong><span>INTELLIGENCE</span></div></div>
-      <div className="workspace"><div className="workspace-dot"/> Personal workspace <ChevronDown size={14}/></div>
-      <div className="nav-label">WORKSPACE</div>
+      <div className="nav-label">DASHBOARD</div>
       <nav>
         <a className="nav-item active" href="#top"><Layers3 size={17}/> Overview</a>
         <a className="nav-item" href="#signals"><Zap size={17}/> Emerging signals</a>
@@ -197,15 +196,15 @@ function App() {
         <a className="nav-item" href="#sources"><Database size={17}/> Sources</a>
       </nav>
       <div className="sidebar-bottom">
-        <div className="upgrade-card"><Sparkles size={17}/><strong>Intelligence, not noise.</strong><p>Follow the signals shaping tomorrow.</p></div>
+        {live && <div className="upgrade-card"><Star size={17}/><strong>{following.size ? `Following ${following.size} trend${following.size === 1 ? "" : "s"}` : "Follow trends you care about"}</strong><p>{following.size ? "Changes to them show up under Since your last visit. Saved in this browser." : "Tap the star on any trend. No account needed; it's saved in this browser."}</p></div>}
         <a className="nav-item" href="../"><CircleHelp size={17}/> About UPSTREAM</a>
-        <div className="profile"><div className="avatar">U</div><div><strong>UPSTREAM user</strong><span>Local workspace</span></div><ChevronDown size={14}/></div>
+        <div className="profile"><div className="avatar"><RefreshCw size={13}/></div><div><strong>{live ? `Data updated ${ago(dataTime) || "recently"}` : "Sample data"}</strong><span>{mode === "snapshot" ? "Refreshes every 6 hours" : mode === "live" ? "Your local collection" : "No live data loaded"}</span></div>{feedUrl && <a className="profile-feed" href={feedUrl} target="_blank" rel="noreferrer" title="Alerts feed (RSS)" aria-label="Alerts feed (RSS)"><Bell size={14}/></a>}</div>
       </div>
     </aside>
 
     <main className="main" id="top">
       <header className="topbar">
-        <div className="breadcrumb">Workspace <span>/</span> <b>Overview</b></div>
+        <div className="breadcrumb">UPSTREAM <span>/</span> <b>Overview</b></div>
         <div className="top-actions">
           {alerts.length > 0 && <a className="bell" href="#alerts" aria-label={`${alerts.length} new since your last visit`}><Bell size={16}/><b>{alerts.length}</b></a>}
           <span className={`api-pill ${live ? "online" : ""}`}><i/> {pill}</span>
