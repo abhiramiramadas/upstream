@@ -120,7 +120,7 @@ def _meaning_embedder(texts):
     out = []
     for t in texts:
         if any(w in t for w in travel):
-            out.append(base + rng.normal(scale=0.15, size=64))
+            out.append(base + rng.normal(scale=0.35, size=64))   # related, but distinct works (~0.85-0.9)
         else:
             out.append(rng.normal(size=64))
     return np.array(out, dtype="float32")
@@ -156,3 +156,16 @@ def test_semantic_skipped_without_model(session, monkeypatch):
     monkeypatch.setattr(semantic, "default_embedder", lambda: None)
     seed_two_weeks(session)
     assert semantic.semantic_discover(session, NOW) == []
+
+
+def test_paper_and_its_repo_are_one_source():
+    import numpy as np
+    from app.semantic import independent_sources
+    def item(src, days):
+        return SourceItem(external_id=f"{src}{days}", canonical_url=f"u{src}{days}", title="t", source=src, url="u",
+                          published_at=NOW - timedelta(days=days))
+    v = np.eye(4, dtype="float32")
+    mirror = v.copy(); mirror[1] = v[0]           # item 1 (the repo) is a copy of item 0 (the paper)
+    items = [item("arXiv", 3), item("GitHub", 2), item("arXiv", 1), item("arXiv", 1.5)]
+    assert independent_sources(items, mirror) == {"arXiv"}
+    assert independent_sources(items, v) == {"arXiv", "GitHub"}

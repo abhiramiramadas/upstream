@@ -28,6 +28,7 @@ MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
 SIMILARITY = float(os.getenv("SEMANTIC_SIMILARITY", "0.82"))
 MIN_GROUP = 6
 MIN_GROWTH = 2.0
+MIRROR = 0.93            # items this close across sources are the same work (a paper and its code repo)
 MAX_RESULTS = 6
 MAX_ITEMS = 8000
 
@@ -83,6 +84,35 @@ def _label(group_texts: list[str], all_df: Counter, total: int) -> str | None:
     return " · ".join(words)
 
 
+def independent_sources(items: list[SourceItem], vectors) -> set[str]:
+    """Sources that independently cover the group.
+
+    A paper and its own GitHub repo say the same thing twice, so items that are
+    near-identical across sources are merged and credited to whichever came first.
+    """
+    import numpy as np
+    n = len(items)
+    parent = list(range(n))
+
+    def root(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    sims = vectors @ vectors.T
+    for a in range(n):
+        for b in range(a + 1, n):
+            if items[a].source != items[b].source and sims[a, b] >= MIRROR:
+                parent[root(b)] = root(a)
+    earliest: dict[int, SourceItem] = {}
+    for k in range(n):
+        r = root(k)
+        if r not in earliest or items[k].published_at < earliest[r].published_at:
+            earliest[r] = items[k]
+    return {i.source for i in earliest.values()}
+
+
 def semantic_discover(session: Session, now: datetime | None = None, embed: Embedder | None = None) -> list[Discovery]:
     now = now or utcnow()
     embed = embed or default_embedder()
@@ -122,7 +152,7 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
         members = np.where(near[seed] & alive)[0]
         alive[members] = False
         items = [current[m] for m in members]
-        sources = {i.source for i in items}
+        sources = independent_sources(items, cur[members])
         centre = cur[members].mean(axis=0)
         centre /= max(np.linalg.norm(centre), 1e-9)
         before = int(((prev @ cur[seed]) >= SIMILARITY).sum()) if len(prev) else 0
