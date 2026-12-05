@@ -5,6 +5,9 @@ import { activity, demoSources, demoTrends } from "./data";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
+const pad = (n) => String(n).padStart(2, "0");
+const signed = (n) => `${n >= 0 ? "+" : ""}${n}%`;
+
 function Stat({ label, value, note, icon: Icon }) {
   return <div className="stat-card">
     <div className="stat-top"><span>{label}</span><Icon size={17} /></div>
@@ -48,13 +51,26 @@ function App() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e) => { if (e.key === "Escape") setSelected(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+
+  const ranked = useMemo(() => [...trends].sort((a, b) => b.momentum - a.momentum), [trends]);
+  const rankOf = useMemo(() => new Map(ranked.map((t, i) => [t.id, i + 1])), [ranked]);
+  const fastestRising = useMemo(() => trends.reduce((best, t) => (!best || t.change_percent > best.change_percent ? t : best), null), [trends]);
+  const totalMentions = trends.reduce((sum, t) => sum + (t.mentions || 0), 0);
+  const totalSignals = activity.reduce((sum, d) => sum + d.signals, 0);
+  const sourceCount = new Set(sources.map(s => s.source)).size;
+
   const categories = ["All categories", ...new Set(trends.map(t => t.category))];
-  const filtered = useMemo(() => trends.filter(t =>
+  const filtered = useMemo(() => ranked.filter(t =>
     (category === "All categories" || t.category === category) &&
     `${t.name} ${t.category} ${t.summary}`.toLowerCase().includes(query.toLowerCase())
-  ), [trends, category, query]);
+  ), [ranked, category, query]);
 
-  const featured = trends[0];
   const openTrend = (trend) => setSelected(trend);
 
   return <div className="app-shell">
@@ -63,7 +79,7 @@ function App() {
       <div className="workspace"><div className="workspace-dot"/> Personal workspace <ChevronDown size={14}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
-        <a className="nav-item active"><Layers3 size={17}/> Overview</a>
+        <a className="nav-item active" href="#"><Layers3 size={17}/> Overview</a>
         <a className="nav-item" href="#trends"><TrendingUp size={17}/> Trend explorer</a>
         <a className="nav-item" href="#sources"><Database size={17}/> Sources</a>
         <a className="nav-item"><Bookmark size={17}/> Saved trends</a>
@@ -95,10 +111,10 @@ function App() {
         <div className="notice"><div className="notice-icon"><Sparkles size={17}/></div><div><strong>Welcome to your signal desk.</strong><span>You're viewing illustrative starter data. Live source collection and measured trend scores are coming in the next milestone.</span></div><span className="demo-tag">PREVIEW</span></div>
 
         <div className="stats-grid">
-          <Stat label="Tracked trends" value={String(trends.length).padStart(2,"0")} note="Starter dataset" icon={TrendingUp}/>
-          <Stat label="Signals collected" value="4,955" note="Illustrative total" icon={Radio}/>
-          <Stat label="Fastest rising" value={featured?.name || "—"} note="Demo momentum leader" icon={ArrowUpRight}/>
-          <Stat label="Data sources" value="03" note="Live integrations pending" icon={Database}/>
+          <Stat label="Tracked trends" value={pad(trends.length)} note="Starter dataset" icon={TrendingUp}/>
+          <Stat label="Signals collected" value={totalMentions.toLocaleString()} note="Illustrative total" icon={Radio}/>
+          <Stat label="Fastest rising" value={fastestRising?.name || "—"} note={fastestRising ? `${signed(fastestRising.change_percent)} demo growth` : "No data yet"} icon={ArrowUpRight}/>
+          <Stat label="Data sources" value={pad(sourceCount)} note="Live integrations pending" icon={Database}/>
         </div>
 
         <div className="section-heading" id="trends"><div><div className="eyebrow">THE LANDSCAPE</div><h2>Emerging trends</h2><p>Topics worth paying attention to.</p></div><button className="text-button">Explore all <ArrowUpRight size={15}/></button></div>
@@ -108,11 +124,11 @@ function App() {
             <div className="panel-header"><div><h3>Momentum leaderboard</h3><p>Illustrative momentum scores · 0–100</p></div><span className="live-label"><i/> DEMO</span></div>
             <div className="filters"><div className="search-box"><Search size={16}/><input placeholder="Search trends..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></div>
             <div className="trend-list">
-              {filtered.map((trend, index)=><button className={`trend-row ${selected?.id === trend.id ? "selected" : ""}`} key={trend.id} onClick={()=>openTrend(trend)}>
-                <div className="rank">{String(index+1).padStart(2,"0")}</div>
+              {filtered.map((trend)=><button className={`trend-row ${selected?.id === trend.id ? "selected" : ""}`} key={trend.id} onClick={()=>openTrend(trend)}>
+                <div className="rank">{pad(rankOf.get(trend.id))}</div>
                 <div className="trend-info"><strong>{trend.name}</strong><span>{trend.category}</span></div>
                 <div className="momentum"><div className="momentum-track"><div style={{width:`${trend.momentum}%`}}/></div><strong>{trend.momentum}</strong></div>
-                <div className="change">+{trend.change_percent}%</div>
+                <div className="change">{signed(trend.change_percent)}</div>
                 <ArrowUpRight className="row-arrow" size={16}/>
               </button>)}
               {filtered.length === 0 && <div className="empty">No trends match that search.</div>}
@@ -122,7 +138,7 @@ function App() {
 
           <section className="panel chart-panel">
             <div className="panel-header"><div><h3>Signal activity</h3><p>Signals over the last 7 days</p></div><span className="chart-icon"><Activity size={17}/></span></div>
-            <div className="chart-total"><strong>312</strong><span>sample signals</span></div>
+            <div className="chart-total"><strong>{totalSignals.toLocaleString()}</strong><span>sample signals</span></div>
             <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={activity} margin={{top:12,right:5,left:-22,bottom:0}}><defs><linearGradient id="signalFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.28}/><stop offset="100%" stopColor="#a78bfa" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#252b3a" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:10}}/><Tooltip contentStyle={{background:"#151b2a",border:"1px solid #30384a",borderRadius:9,color:"#fff"}}/><Area type="monotone" dataKey="signals" stroke="#a78bfa" strokeWidth={2.5} fill="url(#signalFill)"/></AreaChart></ResponsiveContainer></div>
             <div className="chart-caption"><span><i/> Collected signals</span><span>Sample series</span></div>
           </section>
@@ -136,7 +152,7 @@ function App() {
       </section>
     </main>
 
-    {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="detail-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)}>×</button><div className="eyebrow">TREND INTELLIGENCE</div><h2>{selected.name}</h2><p className="modal-category">{selected.category}</p><p>{selected.summary}</p><div className="modal-metrics"><div><strong>{selected.momentum}/100</strong><span>Demo momentum</span></div><div><strong>{selected.mentions.toLocaleString()}</strong><span>Illustrative mentions</span></div><div><strong>+{selected.change_percent}%</strong><span>Demo growth</span></div></div><div className="notice modal-notice"><Sparkles size={17}/><span>This is starter content. We'll connect verifiable source evidence and real trend calculations in the next phases.</span></div></div></div>}
+    {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="detail-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" aria-label="Close" onClick={()=>setSelected(null)}>×</button><div className="eyebrow">TREND INTELLIGENCE</div><h2>{selected.name}</h2><p className="modal-category">{selected.category}</p><p>{selected.summary}</p><div className="modal-metrics"><div><strong>{selected.momentum}/100</strong><span>Demo momentum</span></div><div><strong>{selected.mentions.toLocaleString()}</strong><span>Illustrative mentions</span></div><div><strong>{signed(selected.change_percent)}</strong><span>Demo growth</span></div></div><div className="notice modal-notice"><Sparkles size={17}/><span>This is starter content. We'll connect verifiable source evidence and real trend calculations in the next phases.</span></div></div></div>}
   </div>;
 }
 

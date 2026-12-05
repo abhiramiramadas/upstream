@@ -14,7 +14,7 @@ export const activity = [
 ];
 
 export const demoSources = [
-  { title: "A practical guide to building reliable AI agents", source: "Hacker News", topic: "AI Agents", url: "https://news.ycombinator.com/" },
-  { title: "Open models and efficient inference are evolving quickly", source: "Research", topic: "Small Language Models", url: "https://arxiv.org/" },
-  { title: "New developer workflows for AI-assisted code review", source: "GitHub", topic: "AI Coding Tools", url: "https://github.com/trending" }
+  { id: 1, title: "A practical guide to building reliable AI agents", source: "Hacker News", topic: "AI Agents", url: "https://news.ycombinator.com/" },
+  { id: 2, title: "Open models and efficient inference are evolving quickly", source: "Research", topic: "Small Language Models", url: "https://arxiv.org/" },
+  { id: 3, title: "New developer workflows for AI-assisted code review", source: "GitHub", topic: "AI Coding Tools", url: "https://github.com/trending" }
 ];
