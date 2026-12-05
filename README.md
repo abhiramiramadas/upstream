@@ -1,6 +1,6 @@
 # UPSTREAM
 
-**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream-starter/app/)** · [landing page](https://abhiramiramadas.github.io/upstream-starter/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream-starter/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
+**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream/app/)** · [landing page](https://abhiramiramadas.github.io/upstream/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
 
 **See what's coming before it arrives.**
 
@@ -56,8 +56,8 @@ Open the URL printed by Vite:
 - Dashboard: http://localhost:5173/app/
 
 ## Live site
-- Landing page: https://abhiramiramadas.github.io/upstream-starter/
-- Dashboard: https://abhiramiramadas.github.io/upstream-starter/app/
+- Landing page: https://abhiramiramadas.github.io/upstream/
+- Dashboard: https://abhiramiramadas.github.io/upstream/app/
 
 The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (kept on the `upstream-data` branch as a single commit that is replaced each run, so it never grows the repo's history), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
 

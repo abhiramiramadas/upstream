@@ -10,7 +10,7 @@ import calendar
 import re
 import httpx
 
-USER_AGENT = "UPSTREAM/0.2 (+https://github.com/abhiramiramadas/upstream-starter)"
+USER_AGENT = "UPSTREAM/0.2 (+https://github.com/abhiramiramadas/upstream)"
 TIMEOUT = httpx.Timeout(15.0, connect=10.0)
 
 _TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|mc_|ref$|ref_src$|source$)")

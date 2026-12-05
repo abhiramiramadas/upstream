@@ -72,4 +72,4 @@ def explain_top_n() -> int:
 
 def site_url() -> str:
     """Public dashboard URL, used for links in the alerts feed."""
-    return os.getenv("SITE_URL", "https://abhiramiramadas.github.io/upstream-starter/app/")
+    return os.getenv("SITE_URL", "https://abhiramiramadas.github.io/upstream/app/")
