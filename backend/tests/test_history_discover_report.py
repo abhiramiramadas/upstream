@@ -108,3 +108,51 @@ def test_alerts_feed_announces_each_event_once(session, tmp_path):
     assert len({i.findtext("guid") for i in items}) == len(items)
     # next week the same story can be announced again, as a new event
     assert update_feed(session, tmp_path, NOW + timedelta(days=7)) >= 1
+
+
+def _meaning_embedder(texts):
+    """Stand-in for the real model: travel-agent titles get nearby vectors even with no shared words;
+    everything else gets its own random direction."""
+    import numpy as np
+    rng = np.random.default_rng(0)
+    travel = ("flight", "trip", "travel", "itinerary", "hotel", "vacation", "airline")
+    base = rng.normal(size=64)
+    out = []
+    for t in texts:
+        if any(w in t for w in travel):
+            out.append(base + rng.normal(scale=0.15, size=64))
+        else:
+            out.append(rng.normal(size=64))
+    return np.array(out, dtype="float32")
+
+
+def test_semantic_groups_by_meaning_and_needs_growth(session):
+    import pytest
+    pytest.importorskip("numpy")
+    from app.semantic import semantic_discover
+    seed_two_weeks(session)
+    titles = [("Hacker News", "Show HN: an assistant that books your whole trip itinerary"),
+              ("Hacker News", "Letting software plan my vacation end to end"),
+              ("GitHub", "acme/wayfarer — autonomous travel planner that books flights"),
+              ("GitHub", "acme/jetset — hotel and flight booking for your agent"),
+              ("RSS", "Airlines are bracing for bots that buy tickets"),
+              ("Hacker News", "I let a bot pick my flight and hotel"),
+              ("arXiv", "Evaluating automated itinerary planning in the wild")]
+    for n, (src, title) in enumerate(titles):
+        add(session, f"travel{n}", title, src, 1 + n * 0.4)
+    add(session, "travel-old", "A travel blog from last spring", "Hacker News", 9)   # one similar item the week before
+    session.commit()
+    rematch_all(session)
+    discover(session, NOW)
+    found = semantic_discover(session, NOW, embed=_meaning_embedder)
+    assert len(found) == 1
+    d = found[0]
+    assert d.kind == "meaning" and d.mentions == 7 and d.previous_mentions == 1
+    assert set(d.sources.split(",")) >= {"Hacker News", "GitHub"}
+
+
+def test_semantic_skipped_without_model(session, monkeypatch):
+    from app import semantic
+    monkeypatch.setattr(semantic, "default_embedder", lambda: None)
+    seed_two_weeks(session)
+    assert semantic.semantic_discover(session, NOW) == []

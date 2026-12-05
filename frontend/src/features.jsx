@@ -134,10 +134,11 @@ export function Compare({ trends, history, following }) {
 /* ---------- discoveries ---------- */
 
 export function Discoveries({ items }) {
+  // phrase discoveries first, then groups found by meaning
   if (!items?.length) return <div className="panel empty-panel">No unlisted phrases are rising fast enough right now. A phrase shows up here when it at least triples week on week across two or more source types.</div>;
   return <div className="discovery-grid">
     {items.map(d => <article className="discovery-card" key={d.term}>
-      <div className="discovery-top"><span className="discovery-badge"><Radar size={12}/> New on the radar</span>
+      <div className="discovery-top"><span className={`discovery-badge ${d.kind === "meaning" ? "meaning" : ""}`}><Radar size={12}/> {d.kind === "meaning" ? "Found by meaning" : "New on the radar"}</span>
         <span className="change">{d.previous_mentions ? `${d.mentions} vs ${d.previous_mentions}` : `${d.mentions} new`}</span></div>
       <strong>{d.term}</strong>
       {d.related?.length > 0 && <p className="related">Also: {d.related.join(", ")}</p>}

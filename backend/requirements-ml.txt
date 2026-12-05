@@ -1,0 +1,4 @@
+# Optional: semantic topic discovery (finding new topics by meaning).
+# Without these, everything else works and that one step is skipped.
+fastembed==0.9.1
+numpy>=1.26

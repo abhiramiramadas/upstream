@@ -107,6 +107,15 @@ def display_form(term: str, hits: list[SourceItem]) -> str:
     return max(counts, key=lambda k: (counts[k], k != k.lower())) if counts else term
 
 
+def comparable_sources(session: Session, now: datetime) -> set[str]:
+    """Sources with enough data in the previous week to compare against."""
+    from sqlalchemy import func
+    window = timedelta(days=WINDOW_DAYS)
+    earliest = session.exec(select(SourceItem.source, func.min(SourceItem.published_at))
+                            .where(SourceItem.is_demo == False).group_by(SourceItem.source)).all()  # noqa: E712
+    return {s for s, e in earliest if (now - window) - max(e, now - 2 * window) >= MIN_COVERAGE}
+
+
 def discover(session: Session, now: datetime | None = None) -> list[Discovery]:
     now = now or utcnow()
     window = timedelta(days=WINDOW_DAYS)
@@ -117,10 +126,7 @@ def discover(session: Session, now: datetime | None = None) -> list[Discovery]:
     if not items:
         session.commit()
         return []
-    earliest: dict[str, datetime] = {}
-    for item in session.exec(select(SourceItem).where(SourceItem.is_demo == False)).all():  # noqa: E712
-        earliest[item.source] = min(earliest.get(item.source, item.published_at), item.published_at)
-    comparable = {s for s, e in earliest.items() if (now - window) - max(e, now - 2 * window) >= MIN_COVERAGE}
+    comparable = comparable_sources(session, now)
 
     cur: dict[str, list[SourceItem]] = defaultdict(list)
     prev: dict[str, set[int]] = defaultdict(set)

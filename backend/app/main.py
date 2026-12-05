@@ -192,7 +192,7 @@ def discoveries(session: Session = Depends(get_session)):
     for d in session.exec(select(Discovery).order_by(Discovery.rank)).all():
         ids = [int(x) for x in d.item_ids.split(",") if x]
         found = {i.id: i for i in session.exec(select(SourceItem).where(SourceItem.id.in_(ids))).all()} if ids else {}
-        out.append(DiscoveryRead(term=d.term, related=[r for r in d.related.split(",") if r], mentions=d.mentions,
+        out.append(DiscoveryRead(term=d.term, kind=d.kind, related=[r for r in d.related.split(",") if r], mentions=d.mentions,
                                  previous_mentions=d.previous_mentions, sources=[x for x in d.sources.split(",") if x],
                                  rank=d.rank, items=[SourceItemRead(**found[i].model_dump()) for i in ids if i in found]))
     return out

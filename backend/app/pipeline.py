@@ -215,8 +215,10 @@ def analyse(session: Session, now: datetime | None = None) -> None:
     from .discover import discover
     from .history import update_history
     from .report import build_report, save_report
+    from .semantic import semantic_discover
     for name, step in (("history", lambda: update_history(session, now)),
                        ("discoveries", lambda: discover(session, now)),
+                       ("semantic discoveries", lambda: semantic_discover(session, now)),
                        ("report", lambda: save_report(session, build_report(session, now)))):
         try:
             step()

@@ -73,6 +73,7 @@ class Discovery(SQLModel, table=True):
     """A phrase rising fast across sources that no topic covers yet. Rebuilt every run."""
     id: Optional[int] = Field(default=None, primary_key=True)
     term: str = Field(index=True)
+    kind: str = "phrase"         # "phrase" (rising name or phrase) or "meaning" (cluster found by embeddings)
     related: str = ""            # other phrases grouped in, comma-separated
     mentions: int = 0
     previous_mentions: int = 0

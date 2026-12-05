@@ -79,6 +79,7 @@ class Stats(_UTC):
 
 class DiscoveryRead(BaseModel):
     term: str
+    kind: str = "phrase"
     related: list[str]
     mentions: int
     previous_mentions: int
