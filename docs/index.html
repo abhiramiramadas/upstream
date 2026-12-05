@@ -325,7 +325,7 @@ npm run dev
     ['done','Discovery, history and weekly reports','New-on-the-radar phrases, daily timelines kept for a year, comparisons, a watchlist and a permanent weekly report.'],
     ['done','Semantic topic discovery','A small local embedding model groups items by meaning, so new topics are found even when they share no keywords.'],
     ['done','Alerts','Since-your-last-visit changes for followed trends, and an RSS feed of new signals, stories and reports.'],
-    ['now','Topic matching by meaning','Use the same embeddings to file items under existing topics even when they use different words.']
+    ['done','Topic matching by meaning','The same embeddings file items under existing topics when they use different words, with a self-check every run.']
   ];
   document.getElementById('road').innerHTML = road.map(([s,t,d]) =>
     `<div class="ms ${s}"><h3>${t}${s==='done'?'<span class="tag live"><i></i>Shipped</span>':s==='now'?'<span class="tag next"><i></i>In progress</span>':''}</h3><p>${d}</p></div>`).join('');

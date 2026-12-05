@@ -46,6 +46,32 @@ def default_embedder() -> Embedder | None:
     return lambda texts: np.array(list(model.embed(list(texts), batch_size=256)), dtype="float32")
 
 
+_cache: dict[str, object] = {}
+_model_embedder: list = []   # created once per process
+
+
+def embed_items(items: list[SourceItem], embed: Embedder | None = None):
+    """Unit-length embeddings of item headlines, cached by text within this process.
+    Returns None when no embedding model is available."""
+    import numpy as np
+    if embed is None:
+        if not _model_embedder:
+            _model_embedder.append(default_embedder())
+        embed = _model_embedder[0]
+        if embed is None:
+            return None
+        cache = _cache
+    else:
+        cache = {}
+    texts = [headline(i) for i in items]
+    missing = [t for t in dict.fromkeys(texts) if t not in cache]
+    if missing:
+        fresh = embed(missing)
+        fresh = fresh / np.maximum(np.linalg.norm(fresh, axis=1, keepdims=True), 1e-9)
+        cache.update(zip(missing, fresh))
+    return np.stack([cache[t] for t in texts]).astype("float32")
+
+
 def _stem(term: str) -> str:
     return " ".join(w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in term.split())
 
@@ -115,9 +141,6 @@ def independent_sources(items: list[SourceItem], vectors) -> set[str]:
 
 def semantic_discover(session: Session, now: datetime | None = None, embed: Embedder | None = None) -> list[Discovery]:
     now = now or utcnow()
-    embed = embed or default_embedder()
-    if embed is None:
-        return []
     import numpy as np
 
     window = timedelta(days=WINDOW_DAYS)
@@ -132,8 +155,9 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
         return []
 
     texts_cur = [headline(i) for i in current]
-    vectors = embed(texts_cur + [headline(i) for i in previous])
-    vectors = vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-9)
+    vectors = embed_items(current + previous, embed)
+    if vectors is None:
+        return []
     cur, prev = vectors[:len(current)], vectors[len(current):]
 
     near = (cur @ cur.T) >= SIMILARITY

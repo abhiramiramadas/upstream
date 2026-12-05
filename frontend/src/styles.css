@@ -96,3 +96,4 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #c7b
 .alert-emerging .alert-link::before{content:"● ";color:#65c99b}.alert-radar .alert-link::before{content:"◎ ";color:#e6b66d}
 .alerts-feed{font-size:10px;color:#a8977a;margin:10px 0 0}.alerts-feed a,.footer-feed{color:#e6b66d}
 .discovery-badge.meaning{color:#c7baff;background:#221d3a}
+.via{font-weight:500;color:#c7baff;background:#221d3a;border-radius:4px;padding:1px 5px;margin-left:6px;font-size:9px}

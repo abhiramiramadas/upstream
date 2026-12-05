@@ -36,6 +36,7 @@ class TrendRead(_UTC):
 
 class SourceItemRead(_UTC):
     id: int
+    via: str = "keyword"   # how the item was filed under the trend being viewed
     title: str
     source: str
     url: str

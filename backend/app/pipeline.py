@@ -193,6 +193,12 @@ def run_collection(
                 runs.append(run)
             if has_live_data(session):
                 rematch_all(session)
+                try:
+                    from .meaning import match_by_meaning
+                    match_by_meaning(session)
+                except Exception:   # optional: never fail a collection over it
+                    session.rollback()
+                    log.exception("meaning matching failed")
             rescore(session, now)
             try:
                 from .explain import explain_trends

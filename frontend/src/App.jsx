@@ -323,7 +323,7 @@ function App() {
         <h3>Evidence</h3>
         {!detail && <p className="muted">Loading sources…</p>}
         {detail?.evidence.map(item => <a key={item.id} href={item.url} target="_blank" rel="noreferrer" className="evidence-row">
-          <SourceIcon source={item.source} size={15}/><span><strong>{item.title}</strong><em>{item.source} · {ago(item.published_at)}</em></span>
+          <SourceIcon source={item.source} size={15}/><span><strong>{item.title}</strong><em>{item.source} · {ago(item.published_at)}{item.via === "meaning" && <b className="via" title="No topic keywords, but close in meaning to items that have them">matched by meaning</b>}</em></span>
         </a>)}
         {detail && detail.evidence.length === 0 && <p className="muted">No stored items mention this topic yet.</p>}
       </div>}

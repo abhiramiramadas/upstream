@@ -50,6 +50,7 @@ class SourceItem(SQLModel, table=True):
 class TrendItemLink(SQLModel, table=True):
     trend_id: int = Field(foreign_key="trend.id", primary_key=True)
     item_id: int = Field(foreign_key="sourceitem.id", primary_key=True)
+    via: str = "keyword"         # "keyword" (topic phrases) or "meaning" (nearest keyword-matched neighbours)
 
 
 class CollectionRun(SQLModel, table=True):

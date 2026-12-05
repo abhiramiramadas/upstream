@@ -103,15 +103,15 @@ def get_trend(trend_id: int, limit: int = Query(default=12, le=50), session: Ses
     trend = session.get(Trend, trend_id)
     if not trend:
         raise HTTPException(status_code=404, detail="Trend not found")
-    evidence = session.exec(
-        select(SourceItem).join(TrendItemLink, TrendItemLink.item_id == SourceItem.id)
+    evidence_rows = session.exec(
+        select(SourceItem, TrendItemLink.via).join(TrendItemLink, TrendItemLink.item_id == SourceItem.id)
         .where(TrendItemLink.trend_id == trend_id)
         .order_by(SourceItem.published_at.desc()).limit(limit)
     ).all()
     cited_ids = [int(x) for x in trend.explanation_item_ids.split(",") if x]
     cited = {i.id: i for i in session.exec(select(SourceItem).where(SourceItem.id.in_(cited_ids))).all()} if cited_ids else {}
     spark = history_series(session, [trend.slug])["series"][trend.slug]
-    return TrendDetail(**trend.model_dump(), series=spark, evidence=[SourceItemRead(**i.model_dump()) for i in evidence],
+    return TrendDetail(**trend.model_dump(), series=spark, evidence=[SourceItemRead(**i.model_dump(), via=via) for i, via in evidence_rows],
                        citations=[SourceItemRead(**cited[i].model_dump()) for i in cited_ids if i in cited])
 
 
