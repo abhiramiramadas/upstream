@@ -5,6 +5,12 @@ import { demoActivity, demoSources, demoTrends } from "./data";
 import { Compare, Discoveries, FollowButton, Reports, Sparkline, Timeline, useFollowing } from "./features";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+// Only look for a backend when the page itself is local (or an API URL was configured at build time).
+// On the hosted site, a request to 127.0.0.1 makes browsers ask for "local network access" and the
+// page would sit waiting on that prompt, so it goes straight to the published snapshot instead.
+const LOCAL_PAGE = ["localhost", "127.0.0.1", "[::1]", ""].includes(window.location.hostname);
+const TRY_API = Boolean(import.meta.env.VITE_API_URL) || LOCAL_PAGE;
+const API_TIMEOUT_MS = 4000;
 // Written every 6 hours by .github/workflows/collect.yml; used when the API isn't reachable.
 const SNAPSHOT = import.meta.env.VITE_SNAPSHOT_URL || "../data/snapshot.json";
 const SNAP_DIR = SNAPSHOT.replace(/\/[^/]*$/, "");
@@ -24,8 +30,11 @@ function ago(iso) {
   return `${Math.round(hours / 24)}d ago`;
 }
 
-async function getJSON(path, options) {
-  const response = await fetch(`${API}${path}`, options);
+async function getJSON(path, options = {}) {
+  const controller = new AbortController();
+  const slow = options.method === "POST";      // collecting can take minutes
+  const timer = slow ? null : setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  const response = await fetch(`${API}${path}`, { ...options, signal: controller.signal }).finally(() => timer && clearTimeout(timer));
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.detail || `${response.status} ${response.statusText}`);
@@ -75,6 +84,7 @@ function App() {
 
   const load = useCallback(async () => {
     try {
+      if (!TRY_API) throw new Error("hosted page: use the snapshot");
       const [statsData, trendData, sourceData, activityData] = await Promise.all([
         getJSON("/api/stats"), getJSON("/api/trends"), getJSON("/api/sources?limit=12"), getJSON("/api/activity?days=7")
       ]);
