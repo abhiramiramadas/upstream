@@ -137,7 +137,7 @@ p{margin:0}a{color:inherit}
   <div class="wrap">
     <div class="kicker">How it works</div>
     <h2 class="h2">From scattered signals to one clear picture.</h2>
-    <p class="lede">Every trend is built from collected evidence, not vibes. The pipeline has four stages; the dashboard and API are running today, and live collection is the next milestone.</p>
+    <p class="lede">Every trend is built from collected evidence, not vibes. Collection, topic matching and momentum scoring run today; AI explanations are next.</p>
     <div class="steps" id="steps"></div>
   </div>
 </section>
@@ -172,7 +172,7 @@ p{margin:0}a{color:inherit}
     <div class="feat">
       <div>
         <div class="kicker">The dashboard</div>
-        <h2 class="h2">Your signal desk, already running.</h2>
+        <h2 class="h2">Your signal desk, running on real data.</h2>
         <ul id="feats"></ul>
       </div>
       <div class="cta" style="justify-content:flex-start;margin-top:4px"><a class="btn primary demo-link" href="app/">Try the dashboard</a></div>
@@ -193,7 +193,7 @@ p{margin:0}a{color:inherit}
   <div class="wrap">
     <div class="kicker">Roadmap</div>
     <h2 class="h2">Honest about where it stands.</h2>
-    <p class="lede">Scores in the starter dataset are demo values, not live measurements. Here's the path from preview to real intelligence.</p>
+    <p class="lede">Run the backend and the dashboard measures real activity. The hosted demo has no backend, so it shows sample data.</p>
     <div class="road" id="road"></div>
   </div>
 </section>
@@ -223,7 +223,8 @@ python -m venv .venv
 <span class="c"># Windows: .venv\Scripts\activate</span>
 source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload</pre></div>
+uvicorn app.main:app --reload
+<span class="c"># then: python -m app.collect</span></pre></div>
       <div class="code"><div class="code-h">Frontend · React + Vite <button class="copy" data-for="fe">Copy</button></div>
 <pre id="fe">cd frontend
 npm install
@@ -260,9 +261,9 @@ npm run dev
   const tag = (live) => live ? '<span class="tag live"><i></i>Running</span>' : '<span class="tag next"><i></i>Next milestone</span>';
 
   const steps = [
-    ['collect','Collect','Pull posts, repos, papers and feeds from public sources with timeouts, rate limits and deduplication by URL.',false],
-    ['extract','Extract','Group raw items into topics, so “AI agents” and “agentic workflows” land in the same place.',false],
-    ['score','Score','Momentum from observable activity over time — mentions, growth and spread across sources — on a 0–100 scale.',false],
+    ['collect','Collect','Hacker News, RSS, arXiv and GitHub, with timeouts, deduplication by URL and a spam filter for star-farmed repos.',true],
+    ['extract','Match','Map every item to topics, so “AI agents” and “agentic workflows” land in the same place.',true],
+    ['score','Score','Momentum from this week against last: volume, growth and spread across sources, on a 0–100 scale.',true],
     ['explain','Explain','AI-written summaries of why a topic is rising, each one citing the collected evidence behind it.',false]
   ];
   document.getElementById('steps').innerHTML = steps.map(([k,t,d,l]) => `<div class="step">${svg(k)}<h3>${t}</h3><p>${d}</p>${tag(l)}</div>`).join('');
@@ -278,19 +279,21 @@ npm run dev
     `<div class="row"><span class="rk">0${i+1}</span><div class="nm"><strong>${n}</strong><span>${c}</span></div><div class="bar"><div style="width:${m}%"></div></div><span class="sc">${m}</span><span class="ch">+${g}%</span></div>`).join('');
 
   const feats = [
+    ['Emerging signals','Small topics at least doubling week on week across two or more source types, with the reason shown.'],
     ['Momentum leaderboard','Search and filter trends by category; ranks stay put while you filter.'],
     ['Signal activity chart','Seven-day view of collected signals.'],
-    ['Evidence feed','Every trend links back to the source material behind it.'],
-    ['Works offline','Falls back to a built-in demo dataset when the API is not running.']
+    ['Evidence for every trend','Open any trend to see the posts, papers and repos behind its score.'],
+    ['Collect now','Pull fresh data from every source with one click, or on a schedule.'],
+    ['Works offline','Falls back to a bundled sample dataset when the API is not running.']
   ];
   document.getElementById('feats').innerHTML = feats.map(([b,s]) => `<li>${svg('check',20)}<div><b>${b}</b><span>${s}</span></div></li>`).join('');
 
   const road = [
     ['done','Dashboard, API and sample data','React dashboard, FastAPI endpoints for health, trends and sources, SQLite persistence with automatic seeding.'],
-    ['now','Live sources','Connect Hacker News, GitHub, arXiv and RSS collectors.'],
-    ['','Topic extraction','Robust topic extraction and deduplication across sources.'],
-    ['','Measured momentum','Calculate momentum from real activity over time, replacing demo scores.'],
-    ['','Explanations with citations','AI-generated summaries that cite collected evidence.'],
+    ['done','Live sources','Hacker News, RSS, arXiv and GitHub collectors with deduplication and per-source error reporting.'],
+    ['done','Measured momentum and Emerging Signals','Scores from real mentions over time, replacing demo values, and flags for small topics that are accelerating.'],
+    ['now','Explanations with citations','AI-generated summaries of why a topic is rising, each citing the collected evidence.'],
+    ['','Topic discovery','Embedding-based clustering to find topics nobody put on the list.'],
     ['','Scheduling, tests and deployment','Scheduled collection, a test suite and a hosted deployment.']
   ];
   document.getElementById('road').innerHTML = road.map(([s,t,d]) =>

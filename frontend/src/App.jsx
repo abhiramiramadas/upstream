@@ -1,12 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowUpRight, Bell, Bookmark, ChevronDown, CircleHelp, Compass, Database, Github, Layers3, Search, Sparkles, TrendingUp, Radio, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, Database, Github, Layers3, Newspaper, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { activity, demoSources, demoTrends } from "./data";
+import { demoActivity, demoSources, demoTrends } from "./data";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
-const pad = (n) => String(n).padStart(2, "0");
+const pad = (n) => String(n ?? 0).padStart(2, "0");
 const signed = (n) => `${n >= 0 ? "+" : ""}${n}%`;
+const SOURCE_ICONS = { "Hacker News": Newspaper, GitHub: Github, arXiv: BookOpen, RSS: Rss };
+
+function ago(iso) {
+  if (!iso) return "";
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+}
+
+async function getJSON(path, options) {
+  const response = await fetch(`${API}${path}`, options);
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.detail || `${response.status} ${response.statusText}`);
+  }
+  return response.json();
+}
 
 function Stat({ label, value, note, icon: Icon }) {
   return <div className="stat-card">
@@ -16,40 +36,40 @@ function Stat({ label, value, note, icon: Icon }) {
   </div>;
 }
 
+function SourceIcon({ source, size = 17 }) {
+  const Icon = SOURCE_ICONS[source] || Radio;
+  return <Icon size={size} />;
+}
+
 function App() {
   const [trends, setTrends] = useState(demoTrends);
   const [sources, setSources] = useState(demoSources);
+  const [activity, setActivity] = useState(demoActivity);
+  const [stats, setStats] = useState(null);
+  const [mode, setMode] = useState("connecting"); // connecting | offline | demo | live
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [selected, setSelected] = useState(null);
-  const [apiState, setApiState] = useState("Connecting");
-  const [lastUpdated, setLastUpdated] = useState("Demo dataset");
+  const [detail, setDetail] = useState(null);
+  const [collecting, setCollecting] = useState(false);
+  const [lastRun, setLastRun] = useState(null);
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const [health, trendResponse, sourceResponse] = await Promise.all([
-          fetch(`${API}/api/health`),
-          fetch(`${API}/api/trends`),
-          fetch(`${API}/api/sources`)
-        ]);
-        if (!health.ok || !trendResponse.ok || !sourceResponse.ok) throw new Error("API unavailable");
-        const [healthData, trendData, sourceData] = await Promise.all([
-          health.json(), trendResponse.json(), sourceResponse.json()
-        ]);
-        if (!active) return;
-        setTrends(trendData);
-        setSources(sourceData);
-        setApiState(healthData.status === "ok" ? "Connected" : "Unavailable");
-        setLastUpdated("Sample data · awaiting live collectors");
-      } catch {
-        if (active) setApiState("Demo mode");
-      }
+  const load = useCallback(async () => {
+    try {
+      const [statsData, trendData, sourceData, activityData] = await Promise.all([
+        getJSON("/api/stats"), getJSON("/api/trends"), getJSON("/api/sources?limit=12"), getJSON("/api/activity?days=7")
+      ]);
+      setStats(statsData);
+      setTrends(trendData);
+      setSources(sourceData);
+      setActivity(activityData);
+      setMode(statsData.data_mode);
+    } catch {
+      setMode("offline");
     }
-    load();
-    return () => { active = false; };
   }, []);
+
+  useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
     if (!selected) return;
@@ -58,12 +78,34 @@ function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selected]);
 
+  useEffect(() => {
+    setDetail(null);
+    if (!selected || mode === "offline") return;
+    let active = true;
+    getJSON(`/api/trends/${selected.id}`).then(d => active && setDetail(d)).catch(() => {});
+    return () => { active = false; };
+  }, [selected, mode]);
+
+  async function collectNow() {
+    setCollecting(true);
+    setLastRun(null);
+    try {
+      const runs = await getJSON("/api/collect", { method: "POST" });
+      setLastRun({ runs });
+      await load();
+    } catch (error) {
+      setLastRun({ error: error.message });
+    } finally {
+      setCollecting(false);
+    }
+  }
+
+  const live = mode === "live";
   const ranked = useMemo(() => [...trends].sort((a, b) => b.momentum - a.momentum), [trends]);
   const rankOf = useMemo(() => new Map(ranked.map((t, i) => [t.id, i + 1])), [ranked]);
+  const emerging = useMemo(() => trends.filter(t => t.is_emerging).sort((a, b) => b.change_percent - a.change_percent), [trends]);
   const fastestRising = useMemo(() => trends.reduce((best, t) => (!best || t.change_percent > best.change_percent ? t : best), null), [trends]);
-  const totalMentions = trends.reduce((sum, t) => sum + (t.mentions || 0), 0);
   const totalSignals = activity.reduce((sum, d) => sum + d.signals, 0);
-  const sourceCount = new Set(sources.map(s => s.source)).size;
 
   const categories = ["All categories", ...new Set(trends.map(t => t.category))];
   const filtered = useMemo(() => ranked.filter(t =>
@@ -71,7 +113,16 @@ function App() {
     `${t.name} ${t.category} ${t.summary}`.toLowerCase().includes(query.toLowerCase())
   ), [ranked, category, query]);
 
-  const openTrend = (trend) => setSelected(trend);
+  const pill = { connecting: "Connecting", offline: "Offline · sample data", demo: "Connected · demo data", live: "Live data" }[mode];
+  const signalsValue = stats ? stats.signals_collected : trends.reduce((s, t) => s + (t.mentions || 0), 0);
+  const sourceCount = stats ? stats.data_sources : new Set(sources.map(s => s.source)).size;
+
+  const notice = {
+    connecting: ["Connecting to the API…", "Loading the latest signals."],
+    offline: ["You're viewing the bundled sample data.", "The UPSTREAM API isn't reachable from here. Run the backend locally and click Collect now to pull live Hacker News, RSS, arXiv and GitHub data."],
+    demo: ["Connected — no live data yet.", "Scores below are illustrative. Click Collect now to pull real posts, papers and repos; the first collection replaces the sample data."],
+    live: ["Live signals.", `Momentum is measured from collected mentions: the last 7 days against the 7 before. Last collected ${ago(stats?.last_collected_at) || "—"}.`],
+  }[mode];
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -79,80 +130,121 @@ function App() {
       <div className="workspace"><div className="workspace-dot"/> Personal workspace <ChevronDown size={14}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
-        <a className="nav-item active" href="#"><Layers3 size={17}/> Overview</a>
+        <a className="nav-item active" href="#top"><Layers3 size={17}/> Overview</a>
+        <a className="nav-item" href="#signals"><Zap size={17}/> Emerging signals</a>
         <a className="nav-item" href="#trends"><TrendingUp size={17}/> Trend explorer</a>
         <a className="nav-item" href="#sources"><Database size={17}/> Sources</a>
-        <a className="nav-item"><Bookmark size={17}/> Saved trends</a>
-      </nav>
-      <div className="nav-label second">DISCOVER</div>
-      <nav>
-        <a className="nav-item"><Compass size={17}/> Research areas</a>
-        <a className="nav-item"><Activity size={17}/> Weekly brief</a>
       </nav>
       <div className="sidebar-bottom">
         <div className="upgrade-card"><Sparkles size={17}/><strong>Intelligence, not noise.</strong><p>Follow the signals shaping tomorrow.</p></div>
-        <a className="nav-item"><CircleHelp size={17}/> Documentation</a>
-        <div className="profile"><div className="avatar">U</div><div><strong>UPSTREAM user</strong><span>Local preview</span></div><ChevronDown size={14}/></div>
+        <a className="nav-item" href="../"><CircleHelp size={17}/> About UPSTREAM</a>
+        <div className="profile"><div className="avatar">U</div><div><strong>UPSTREAM user</strong><span>Local workspace</span></div><ChevronDown size={14}/></div>
       </div>
     </aside>
 
-    <main className="main">
+    <main className="main" id="top">
       <header className="topbar">
         <div className="breadcrumb">Workspace <span>/</span> <b>Overview</b></div>
-        <div className="top-actions"><span className={`api-pill ${apiState === "Connected" ? "online" : ""}`}><i/> API {apiState}</span><button className="icon-button" aria-label="Notifications"><Bell size={18}/></button><div className="avatar small">U</div></div>
+        <div className="top-actions">
+          <span className={`api-pill ${live ? "online" : ""}`}><i/> {pill}</span>
+          {mode !== "offline" && mode !== "connecting" && <button className="collect-button" onClick={collectNow} disabled={collecting}>
+            <RefreshCw size={15} className={collecting ? "spin" : ""}/> {collecting ? "Collecting…" : "Collect now"}
+          </button>}
+        </div>
       </header>
 
       <section className="content">
         <div className="welcome-row">
           <div><div className="eyebrow"><span className="eyebrow-line"/> TECHNOLOGY INTELLIGENCE</div><h1>See what's <em>emerging.</em></h1><p className="subtitle">A clearer view of the ideas gaining momentum across technology.</p></div>
-          <button className="date-button"><Activity size={15}/> Last 7 days <ChevronDown size={14}/></button>
+          <div className="date-button"><Activity size={15}/> Last 7 days vs previous 7</div>
         </div>
 
-        <div className="notice"><div className="notice-icon"><Sparkles size={17}/></div><div><strong>Welcome to your signal desk.</strong><span>You're viewing illustrative starter data. Live source collection and measured trend scores are coming in the next milestone.</span></div><span className="demo-tag">PREVIEW</span></div>
+        <div className={`notice ${live ? "notice-live" : ""}`}><div className="notice-icon"><Sparkles size={17}/></div><div><strong>{notice[0]}</strong><span>{notice[1]}</span></div><span className="demo-tag">{live ? "LIVE" : "PREVIEW"}</span></div>
+
+        {lastRun && <div className={`run-result ${lastRun.error ? "bad" : ""}`}>
+          {lastRun.error ? `Collection failed: ${lastRun.error}` : lastRun.runs.map(r => <span key={r.id}><b>{r.source}</b> {r.error ? `failed — ${r.error}` : `${r.new_items} new of ${r.fetched}`}</span>)}
+        </div>}
 
         <div className="stats-grid">
-          <Stat label="Tracked trends" value={pad(trends.length)} note="Starter dataset" icon={TrendingUp}/>
-          <Stat label="Signals collected" value={totalMentions.toLocaleString()} note="Illustrative total" icon={Radio}/>
-          <Stat label="Fastest rising" value={fastestRising?.name || "—"} note={fastestRising ? `${signed(fastestRising.change_percent)} demo growth` : "No data yet"} icon={ArrowUpRight}/>
-          <Stat label="Data sources" value={pad(sourceCount)} note="Live integrations pending" icon={Database}/>
+          <Stat label="Tracked trends" value={pad(trends.length)} note={live ? "Topics with recent mentions" : "Starter dataset"} icon={TrendingUp}/>
+          <Stat label="Signals collected" value={signalsValue.toLocaleString()} note={live ? "Posts, papers and repos stored" : "Illustrative total"} icon={Radio}/>
+          <Stat label={live ? "Emerging signals" : "Fastest rising"} value={live ? pad(emerging.length) : (fastestRising?.name || "—")} note={live ? (emerging[0]?.name || "None flagged this week") : `${signed(fastestRising?.change_percent ?? 0)} demo growth`} icon={Zap}/>
+          <Stat label="Data sources" value={pad(sourceCount)} note={live ? (stats?.source_names || []).join(" · ") : "Live integrations ready"} icon={Database}/>
         </div>
 
-        <div className="section-heading" id="trends"><div><div className="eyebrow">THE LANDSCAPE</div><h2>Emerging trends</h2><p>Topics worth paying attention to.</p></div><button className="text-button">Explore all <ArrowUpRight size={15}/></button></div>
+        <div className="section-heading" id="signals"><div><div className="eyebrow">EARLY WARNING</div><h2>Emerging signals</h2><p>Small but accelerating: at least doubling week on week, across two or more source types.</p></div></div>
+        <div className="signals-grid">
+          {live && emerging.slice(0, 6).map(t => <button className="signal-card" key={t.id} onClick={() => setSelected(t)}>
+            <div className="signal-top"><span className="signal-badge"><Zap size={12}/> Emerging</span><span className="change">{signed(t.change_percent)}</span></div>
+            <strong>{t.name}</strong>
+            <p>{t.signal_reason}</p>
+          </button>)}
+          {live && emerging.length === 0 && <div className="panel empty-panel">Nothing is accelerating fast enough to flag right now. Signals appear when a topic at least doubles its mentions across two or more source types.</div>}
+          {!live && <div className="panel empty-panel">Emerging signals are calculated from live data. {mode === "demo" ? "Click Collect now to start." : "Run the backend locally to see them."}</div>}
+        </div>
+
+        <div className="section-heading" id="trends"><div><div className="eyebrow">THE LANDSCAPE</div><h2>Momentum leaderboard</h2><p>Volume, growth and spread across sources, scored 0–100.</p></div></div>
 
         <div className="main-grid">
           <section className="panel trend-panel">
-            <div className="panel-header"><div><h3>Momentum leaderboard</h3><p>Illustrative momentum scores · 0–100</p></div><span className="live-label"><i/> DEMO</span></div>
+            <div className="panel-header"><div><h3>All trends</h3><p>{live ? "Measured from collected mentions" : "Illustrative momentum scores"} · 0–100</p></div><span className="live-label"><i className={live ? "on" : ""}/> {live ? "LIVE" : "DEMO"}</span></div>
             <div className="filters"><div className="search-box"><Search size={16}/><input placeholder="Search trends..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></div>
             <div className="trend-list">
-              {filtered.map((trend)=><button className={`trend-row ${selected?.id === trend.id ? "selected" : ""}`} key={trend.id} onClick={()=>openTrend(trend)}>
+              {filtered.map((trend)=><button className={`trend-row ${selected?.id === trend.id ? "selected" : ""}`} key={trend.id} onClick={()=>setSelected(trend)}>
                 <div className="rank">{pad(rankOf.get(trend.id))}</div>
-                <div className="trend-info"><strong>{trend.name}</strong><span>{trend.category}</span></div>
+                <div className="trend-info"><strong>{trend.name}{trend.is_emerging && <Zap size={12} className="row-zap"/>}</strong><span>{trend.category} · {trend.mentions.toLocaleString()} mentions</span></div>
                 <div className="momentum"><div className="momentum-track"><div style={{width:`${trend.momentum}%`}}/></div><strong>{trend.momentum}</strong></div>
-                <div className="change">{signed(trend.change_percent)}</div>
+                <div className={`change ${trend.change_percent < 0 ? "down" : ""}`}>{signed(trend.change_percent)}</div>
                 <ArrowUpRight className="row-arrow" size={16}/>
               </button>)}
-              {filtered.length === 0 && <div className="empty">No trends match that search.</div>}
+              {filtered.length === 0 && <div className="empty">{trends.length ? "No trends match that search." : "No topics mentioned yet. Try collecting again later."}</div>}
             </div>
-            <div className="panel-footer">Scores are placeholders until real collection and scoring are implemented.</div>
+            <div className="panel-footer">{live ? "Mentions are matched against a curated topic list; embedding-based topic discovery is on the roadmap." : "Scores are placeholders until the first live collection."}</div>
           </section>
 
           <section className="panel chart-panel">
-            <div className="panel-header"><div><h3>Signal activity</h3><p>Signals over the last 7 days</p></div><span className="chart-icon"><Activity size={17}/></span></div>
-            <div className="chart-total"><strong>{totalSignals.toLocaleString()}</strong><span>sample signals</span></div>
-            <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={activity} margin={{top:12,right:5,left:-22,bottom:0}}><defs><linearGradient id="signalFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.28}/><stop offset="100%" stopColor="#a78bfa" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#252b3a" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:10}}/><Tooltip contentStyle={{background:"#151b2a",border:"1px solid #30384a",borderRadius:9,color:"#fff"}}/><Area type="monotone" dataKey="signals" stroke="#a78bfa" strokeWidth={2.5} fill="url(#signalFill)"/></AreaChart></ResponsiveContainer></div>
-            <div className="chart-caption"><span><i/> Collected signals</span><span>Sample series</span></div>
+            <div className="panel-header"><div><h3>Signal activity</h3><p>Items published per day, last 7 days</p></div><span className="chart-icon"><Activity size={17}/></span></div>
+            <div className="chart-total"><strong>{totalSignals.toLocaleString()}</strong><span>{live ? "signals" : "sample signals"}</span></div>
+            <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={activity} margin={{top:12,right:5,left:-22,bottom:0}}><defs><linearGradient id="signalFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.28}/><stop offset="100%" stopColor="#a78bfa" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#252b3a" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:11}}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:10}}/><Tooltip contentStyle={{background:"#151b2a",border:"1px solid #30384a",borderRadius:9,color:"#fff"}}/><Area type="monotone" dataKey="signals" stroke="#a78bfa" strokeWidth={2.5} fill="url(#signalFill)"/></AreaChart></ResponsiveContainer></div>
+            <div className="chart-caption"><span><i/> Collected signals</span><span>{live ? "Live series" : "Sample series"}</span></div>
           </section>
         </div>
 
-        <div className="section-heading source-heading" id="sources"><div><div className="eyebrow">EVIDENCE</div><h2>Recent discoveries</h2><p>Source material behind the trends.</p></div><button className="text-button">Browse sources <ArrowUpRight size={15}/></button></div>
+        <div className="section-heading source-heading" id="sources"><div><div className="eyebrow">EVIDENCE</div><h2>Recent discoveries</h2><p>The latest posts, papers and repos behind the trends.</p></div></div>
         <section className="panel sources-panel">
-          {sources.map((item,i)=><a className="source-row" href={item.url} target="_blank" rel="noreferrer" key={item.id || i}><div className="source-type">{item.source === "GitHub" ? <Github size={17}/> : <Radio size={17}/>}</div><div className="source-info"><strong>{item.title}</strong><span>{item.source} <b>·</b> {item.topic}</span></div><ArrowUpRight size={16} className="source-arrow"/></a>)}
+          {sources.map((item,i)=><a className="source-row" href={item.url} target="_blank" rel="noreferrer" key={item.id || i}>
+            <div className="source-type"><SourceIcon source={item.source}/></div>
+            <div className="source-info"><strong>{item.title}</strong><span>{item.source}{item.topic && <><b>·</b>{item.topic}</>}{item.published_at && live && <><b>·</b>{ago(item.published_at)}</>}{item.engagement > 0 && <><b>·</b>{item.engagement.toLocaleString()} {item.source === "GitHub" ? "stars" : "points"}</>}</span></div>
+            <ArrowUpRight size={16} className="source-arrow"/>
+          </a>)}
+          {sources.length === 0 && <div className="empty">No items yet.</div>}
         </section>
-        <footer>UPSTREAM <span>·</span> Built to find signal in the noise. <span className="footer-right">{lastUpdated}</span></footer>
+        <footer>UPSTREAM <span>·</span> Built to find signal in the noise. <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
       </section>
     </main>
 
-    {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="detail-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" aria-label="Close" onClick={()=>setSelected(null)}>×</button><div className="eyebrow">TREND INTELLIGENCE</div><h2>{selected.name}</h2><p className="modal-category">{selected.category}</p><p>{selected.summary}</p><div className="modal-metrics"><div><strong>{selected.momentum}/100</strong><span>Demo momentum</span></div><div><strong>{selected.mentions.toLocaleString()}</strong><span>Illustrative mentions</span></div><div><strong>{signed(selected.change_percent)}</strong><span>Demo growth</span></div></div><div className="notice modal-notice"><Sparkles size={17}/><span>This is starter content. We'll connect verifiable source evidence and real trend calculations in the next phases.</span></div></div></div>}
+    {selected && <div className="modal-backdrop" onClick={()=>setSelected(null)}><div className="detail-modal" onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label={selected.name}>
+      <button className="modal-close" aria-label="Close" onClick={()=>setSelected(null)}>×</button>
+      <div className="eyebrow">{selected.is_emerging ? "EMERGING SIGNAL" : "TREND INTELLIGENCE"}</div>
+      <h2>{selected.name}</h2>
+      <p className="modal-category">{selected.category}</p>
+      <p>{selected.summary}</p>
+      {selected.is_emerging && <div className="notice modal-notice"><Zap size={17}/><span>Flagged because: {selected.signal_reason}.</span></div>}
+      <div className="modal-metrics">
+        <div><strong>{selected.momentum}/100</strong><span>{live ? "Momentum" : "Demo momentum"}</span></div>
+        <div><strong>{selected.mentions.toLocaleString()}</strong><span>{live ? `This week (last: ${selected.previous_mentions})` : "Illustrative mentions"}</span></div>
+        <div><strong>{signed(selected.change_percent)}</strong><span>{live ? `Growth · ${selected.source_count} source types` : "Demo growth"}</span></div>
+      </div>
+      {live && <div className="evidence">
+        <h3>Evidence</h3>
+        {!detail && <p className="muted">Loading sources…</p>}
+        {detail?.evidence.map(item => <a key={item.id} href={item.url} target="_blank" rel="noreferrer" className="evidence-row">
+          <SourceIcon source={item.source} size={15}/><span><strong>{item.title}</strong><em>{item.source} · {ago(item.published_at)}</em></span>
+        </a>)}
+        {detail && detail.evidence.length === 0 && <p className="muted">No stored items mention this topic yet.</p>}
+      </div>}
+      {!live && <div className="notice modal-notice"><Sparkles size={17}/><span>This is starter content. Collect live data to see the real posts, papers and repos behind each trend.</span></div>}
+    </div></div>}
   </div>;
 }
 
