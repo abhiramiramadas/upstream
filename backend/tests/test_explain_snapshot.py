@@ -173,3 +173,26 @@ def test_quota_hit_still_gives_new_trends_a_summary(session, monkeypatch):
     explained = session.exec(select(Trend).where(Trend.explanation != "")).all()
     assert explained and all(t.explanation_model == "evidence-summary" for t in explained)
     assert len(calls) == 1
+
+
+def test_grouped_citations_are_split():
+    text = "Nvidia news [1, 3, 7], space datacenters [5], tools [2-4] and labs [6 and 8]."
+    assert clean_citations(text, 8) == "Nvidia news [1][3][7], space datacenters [5], tools [2][3][4] and labs [6][8]."
+    assert clean_citations("Only out of range [9, 12].", 8) is None
+    assert clean_citations("Year range [2019-2026] is not a citation [2].", 8) == "Year range [2019-2026] is not a citation [2]."
+
+
+def test_prompt_carries_real_growth(session, client, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    prompts = []
+
+    def handler(request):
+        if request.url.host == "api.anthropic.com":
+            prompts.append(json.loads(request.content)["messages"][0]["content"])
+            return httpx.Response(200, json={"content": [{"type": "text", "text": "Steady interest [1]."}]})
+        from .conftest import handler as base
+        return base(request)
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        collect(session, c)
+    agents_prompt = next(p for p in prompts if "Topic: AI Agents" in p)
+    assert "Week-over-week change: +" in agents_prompt and "do not call the topic surging" in agents_prompt

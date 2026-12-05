@@ -23,17 +23,21 @@ EVIDENCE_LIMIT = 8
 SUMMARY_MODEL = "evidence-summary"
 _CITE = re.compile(r"\[(\d+)\]")
 
+PROMPT_VERSION = 2   # bump when the prompt changes, so cached explanations are rewritten
+
 PROMPT = """You are the analyst for UPSTREAM, a technology trend tracker.
 Topic: {name} ({category})
 Activity: {mentions} mentions in the last 7 days, across {sources}.
+Week-over-week change: {growth}
 
 Evidence (numbered):
 {evidence}
 
-In 2-3 plain sentences, explain what is happening in this topic and why it is getting attention,
-using ONLY the evidence above. Cite every claim with the evidence number in square brackets, like [2].
-Do not invent facts, names or numbers that are not in the evidence. If the evidence is thin or mixed,
-say so. Reply with the sentences only."""
+In 2-3 plain sentences, explain what is happening in this topic, using ONLY the evidence above.
+Cite every claim with its evidence number in square brackets, one number per bracket, like [2] or [2][5].
+Describe momentum only as the week-over-week change above supports: do not call the topic surging,
+booming, rapidly growing or declining unless that figure says so. Do not invent facts, names or numbers
+that are not in the evidence. If the evidence is thin or mixed, say so. Reply with the sentences only."""
 
 
 class QuotaExhausted(Exception):
@@ -72,7 +76,7 @@ def evidence_for(session: Session, trend: Trend) -> list[SourceItem]:
 
 
 def evidence_key(items: list[SourceItem], model: str) -> str:
-    raw = model + "|" + ",".join(i.external_id for i in items)   # stable across databases
+    raw = f"{model}|v{PROMPT_VERSION}|" + ",".join(i.external_id for i in items)   # stable across databases
     return hashlib.sha1(raw.encode()).hexdigest()[:16]
 
 
@@ -84,8 +88,28 @@ def _numbered(items: list[SourceItem]) -> str:
     return "\n".join(lines)
 
 
+_GROUP = re.compile(r"\[(\s*\d+\s*(?:(?:,|;|–|-|and)\s*\d+\s*)+)\]")
+
+
+def _split_groups(text: str) -> str:
+    """Rewrite grouped citations ([1, 3], [2-4], [1 and 5]) as single ones ([1][3], [2][3][4], [1][5])."""
+    def expand(match):
+        numbers: list[int] = []
+        for part in re.split(r"\s*(?:,|;|and)\s*", match.group(1).strip()):
+            bounds = re.split(r"\s*[–-]\s*", part)
+            if len(bounds) == 2 and bounds[0].isdigit() and bounds[1].isdigit() and 0 < int(bounds[1]) - int(bounds[0]) < 10:
+                numbers.extend(range(int(bounds[0]), int(bounds[1]) + 1))
+            elif part.isdigit() and int(part) < 100:
+                numbers.append(int(part))
+            else:
+                return match.group(0)   # not a citation group (a year range, say): leave it alone
+        return "".join(f"[{n}]" for n in numbers)
+    return _GROUP.sub(expand, text)
+
+
 def clean_citations(text: str, count: int) -> str | None:
     """Drop citations outside 1..count; reject text that cites nothing valid."""
+    text = _split_groups(text)
     valid = [int(n) for n in _CITE.findall(text) if 1 <= int(n) <= count]
     if not valid:
         return None
@@ -133,6 +157,14 @@ def _ask_gemini(client: httpx.Client, prompt: str) -> str:
     return "".join(p.get("text", "") for p in candidates[0].get("content", {}).get("parts", []))
 
 
+def _growth_text(trend: Trend) -> str:
+    if not (trend.compared_mentions or trend.previous_mentions):
+        return "not enough history yet to compare weeks (say nothing about growth)"
+    sign = "+" if trend.change_percent >= 0 else ""
+    return (f"{sign}{trend.change_percent}% ({trend.compared_mentions} vs {trend.previous_mentions} mentions "
+            f"in sources with two weeks of history)")
+
+
 def current_model() -> str:
     if config.anthropic_key():
         return config.anthropic_model()
@@ -144,8 +176,9 @@ def current_model() -> str:
 def explain_trend(client: httpx.Client, trend: Trend, items: list[SourceItem]) -> Explanation:
     model = current_model()
     if model != SUMMARY_MODEL:
-        prompt = PROMPT.format(name=trend.name, category=trend.category, mentions=trend.mentions, sources=", ".join(sorted({i.source for i in items})),
-                               evidence=_numbered(items))
+        prompt = PROMPT.format(name=trend.name, category=trend.category, mentions=trend.mentions,
+                               sources=", ".join(sorted({i.source for i in items})),
+                               growth=_growth_text(trend), evidence=_numbered(items))
         try:
             reply = _ask_anthropic(client, prompt) if config.anthropic_key() else _ask_gemini(client, prompt)
             text = clean_citations(reply.strip(), len(items))
