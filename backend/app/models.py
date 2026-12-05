@@ -41,6 +41,7 @@ class SourceItem(SQLModel, table=True):
     author: str = ""
     engagement: int = 0          # points, stars, comments: whatever the source offers
     topic: str = ""              # name of the strongest matching trend, for display
+    tags: str = ""               # source tags / repo topics, used for matching only
     is_demo: bool = False
     published_at: datetime = Field(default_factory=utcnow, index=True)
     collected_at: datetime = Field(default_factory=utcnow)

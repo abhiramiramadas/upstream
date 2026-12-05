@@ -72,5 +72,18 @@ jobs:
           rm -f data/items.json
           git add docs/data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "data: refresh signals snapshot"
-          git push
+          git commit -qm "data: refresh signals snapshot"
+          # If main moved while this ran (someone pushed), redo the commit on top of it.
+          cp docs/data/snapshot.json "$RUNNER_TEMP/snapshot.json"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "Push rejected; retrying on the latest main ($attempt)"
+            git fetch --depth=1 origin main
+            git reset -q --hard origin/main
+            mkdir -p docs/data
+            cp "$RUNNER_TEMP/snapshot.json" docs/data/snapshot.json
+            git add docs/data
+            git diff --cached --quiet && exit 0
+            git commit -qm "data: refresh signals snapshot"
+          done
+          exit 1

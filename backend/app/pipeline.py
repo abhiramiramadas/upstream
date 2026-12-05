@@ -69,18 +69,18 @@ def store_items(session: Session, raw_items: Iterable[RawItem], trends: dict[str
         if existing:
             if raw.engagement > existing.engagement:   # points and stars keep climbing
                 existing.engagement = raw.engagement
+            if len(raw.summary) > len(existing.summary):
+                existing.summary = raw.summary
             # a second source may describe the same page with words the first lacked
-            linked = set(session.exec(select(TrendItemLink.trend_id).where(TrendItemLink.item_id == existing.id)).all())
-            for slug in match_topics(raw.text):
-                if trends[slug].id not in linked:
-                    session.add(TrendItemLink(trend_id=trends[slug].id, item_id=existing.id))
-                    linked.add(trends[slug].id)
+            extra = " ".join(x for x in (raw.title if raw.title != existing.title else "", raw.extra_text) if x)
+            if extra and extra not in existing.tags:
+                existing.tags = f"{existing.tags} {extra}".strip()[:2000]
             continue
-        slugs = match_topics(raw.text)
+        slugs = match_topics(raw.headline, raw.summary)
         item = SourceItem(
             external_id=raw.external_id, canonical_url=raw.canonical_url, title=raw.title,
             source=raw.source, url=raw.url, summary=raw.summary, author=raw.author,
-            engagement=raw.engagement, published_at=raw.published_at,
+            engagement=raw.engagement, published_at=raw.published_at, tags=raw.extra_text,
             topic=trends[slugs[0]].name if slugs else "",
         )
         session.add(item)
@@ -90,6 +90,25 @@ def store_items(session: Session, raw_items: Iterable[RawItem], trends: dict[str
         added += 1
     session.commit()
     return added
+
+
+def rematch_all(session: Session) -> int:
+    """Recompute every item's topic links from its stored text.
+
+    Runs before each rescore, so edits to TOPICS (or to the matching rules)
+    apply to history as well as to new items. Returns the number of links.
+    """
+    trends = ensure_topics(session)
+    session.exec(delete(TrendItemLink))
+    links = 0
+    for item in session.exec(select(SourceItem).where(SourceItem.is_demo == False)).all():  # noqa: E712
+        slugs = match_topics(f"{item.title}\n{item.tags}", item.summary)
+        item.topic = trends[slugs[0]].name if slugs else ""
+        for slug in slugs:
+            session.add(TrendItemLink(trend_id=trends[slug].id, item_id=item.id))
+            links += 1
+    session.commit()
+    return links
 
 
 def rescore(session: Session, now: datetime | None = None) -> None:
@@ -115,7 +134,12 @@ def rescore(session: Session, now: datetime | None = None) -> None:
         select(SourceItem.source, func.min(SourceItem.published_at))
         .where(SourceItem.is_demo == False).group_by(SourceItem.source)  # noqa: E712
     ).all())
-    scores = score_topics(mentions, now, len(active_sources), coverage)
+    source_totals = dict(session.exec(
+        select(SourceItem.source, func.count())
+        .where(SourceItem.published_at > now - timedelta(days=WINDOW_DAYS), SourceItem.published_at <= now,
+               SourceItem.is_demo == False).group_by(SourceItem.source)  # noqa: E712
+    ).all())
+    scores = score_topics(mentions, now, len(active_sources), coverage, source_totals)
     for trend in trends.values():
         s = scores.get(trend.slug)
         trend.momentum = s.momentum if s else 0
@@ -167,6 +191,8 @@ def run_collection(
                 session.commit()
                 session.refresh(run)
                 runs.append(run)
+            if has_live_data(session):
+                rematch_all(session)
             rescore(session, now)
             try:
                 from .explain import explain_trends

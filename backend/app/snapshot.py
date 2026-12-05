@@ -19,8 +19,9 @@ from .models import SourceItem, Trend, TrendItemLink, utcnow
 from .pipeline import ensure_topics
 
 ARCHIVE_DAYS = 21
-ARCHIVE_SUMMARY_CHARS = 300   # explanations only use the first 240; abstracts are most of the size
+ARCHIVE_SUMMARY_CHARS = 1000  # same as stored, so re-matching after a restore gives the same topics
 ITEM_FIELDS = ("external_id", "canonical_url", "title", "source", "url", "summary", "author", "engagement", "topic")
+OPTIONAL_FIELDS = ("tags",)   # absent from archives written before they existed
 
 
 def _api(session: Session) -> TestClient:
@@ -63,7 +64,7 @@ def export_archive(session: Session, path: Path) -> int:
     links: dict[int, list[str]] = {}
     for trend_id, item_id in session.exec(select(TrendItemLink.trend_id, TrendItemLink.item_id)).all():
         links.setdefault(item_id, []).append(slug_by_id[trend_id])
-    rows = [{**{f: getattr(i, f) for f in ITEM_FIELDS}, "summary": i.summary[:ARCHIVE_SUMMARY_CHARS],
+    rows = [{**{f: getattr(i, f) for f in ITEM_FIELDS + OPTIONAL_FIELDS}, "summary": i.summary[:ARCHIVE_SUMMARY_CHARS],
              "published_at": i.published_at.isoformat(), "collected_at": i.collected_at.isoformat(),
              "topics": sorted(links.get(i.id, []))} for i in items]
     ext_by_id = {i.id: i.external_id for i in items}
@@ -89,16 +90,15 @@ def import_archive(session: Session, path: Path) -> int:
     for row in data["items"]:
         if row["external_id"] in known:
             continue
-        item = SourceItem(**{f: row[f] for f in ITEM_FIELDS},
+        item = SourceItem(**{f: row[f] for f in ITEM_FIELDS}, **{f: row[f] for f in OPTIONAL_FIELDS if f in row},
                           published_at=datetime.fromisoformat(row["published_at"]),
                           collected_at=datetime.fromisoformat(row["collected_at"]))
         session.add(item)
-        session.flush()
-        for slug in row.get("topics", []):
-            if slug in trends:
-                session.add(TrendItemLink(trend_id=trends[slug].id, item_id=item.id))
         added += 1
     session.commit()
+    if added:
+        from .pipeline import rematch_all
+        rematch_all(session)   # links come from the current topic rules, not the archive's
     id_by_ext = dict(session.exec(select(SourceItem.external_id, SourceItem.id)).all())
     for slug, e in data.get("explanations", {}).items():
         trend = trends.get(slug)

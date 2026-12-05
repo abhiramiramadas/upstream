@@ -14,7 +14,7 @@ def test_canonicalize_url_strips_tracking_and_normalises():
 
 def test_hackernews_parses_hits_and_skips_untitled(client):
     items = sorted(hackernews.collect(client, SINCE, until=NOW), key=lambda i: i.external_id)
-    assert [i.external_id for i in items] == ["hn:101", "hn:102", "hn:103", "hn:104", "hn:106"]   # each day queried once, no repeats
+    assert [i.external_id for i in items] == ["hn:101", "hn:102", "hn:103", "hn:104", "hn:106", "hn:107"]   # each day queried once, no repeats
     ask = items[2]
     assert ask.url == "https://news.ycombinator.com/item?id=103"   # no external link -> discussion
     assert items[0].engagement == 160 and items[0].source == "Hacker News"

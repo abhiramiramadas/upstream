@@ -5,8 +5,12 @@ For each topic we compare two equal windows ending at `now`:
   previous = mentions in the WINDOW_DAYS before that
 
 momentum (0-100) blends three things, so popularity alone can't win:
-  45%  volume     log-scaled current mentions, relative to the busiest topic
-  35%  growth     current vs previous window, mapped from -1..1 to 0..1
+  45%  volume     share of each source's items that mention the topic, summed
+                  across sources (so every source has equal say, however much
+                  it publishes), relative to the busiest topic, square-rooted
+  35%  growth     current vs previous window, mapped from -1..1 to 0..1, then
+                  shrunk toward neutral when counts are small (4 vs 1 is mostly
+                  noise; 400 vs 100 is not), with weight n / (n + GROWTH_PRIOR)
   20%  spread     how many independent source types mention it
 
 A topic is an Emerging Signal when it is small but accelerating: at least
@@ -25,8 +29,9 @@ from datetime import datetime, timedelta
 import math
 
 WINDOW_DAYS = 7
-MIN_EMERGING = 3
+MIN_EMERGING = 5
 MIN_COVERAGE = timedelta(days=2)
+GROWTH_PRIOR = 10
 
 
 @dataclass
@@ -60,8 +65,10 @@ def _prev_scale(coverage: dict[str, datetime] | None, now: datetime, window: tim
 
 
 def score_topics(mentions: dict[str, list[Mention]], now: datetime, all_sources: int,
-                 coverage: dict[str, datetime] | None = None) -> dict[str, Score]:
-    """`coverage` maps each source to the earliest time it has data for (None = assume full)."""
+                 coverage: dict[str, datetime] | None = None,
+                 source_totals: dict[str, int] | None = None) -> dict[str, Score]:
+    """`coverage`: earliest time each source has data for (None = assume full).
+    `source_totals`: items per source in the current window (None = weight raw counts)."""
     window = timedelta(days=WINDOW_DAYS)
     scale = _prev_scale(coverage, now, window)
     stats = {}
@@ -70,7 +77,16 @@ def score_topics(mentions: dict[str, list[Mention]], now: datetime, all_sources:
         previous = [m for m in items if now - 2 * window < m.published_at <= now - window]
         stats[slug] = (current, previous)
 
-    busiest = max((len(c) for c, _ in stats.values()), default=0)
+    def presence(current: list[Mention]) -> float:
+        if not source_totals:
+            return float(len(current))
+        counts: dict[str, int] = {}
+        for m in current:
+            counts[m.source] = counts.get(m.source, 0) + 1
+        return sum(n / source_totals[src] for src, n in counts.items() if source_totals.get(src))
+
+    presences = {slug: presence(c) for slug, (c, _) in stats.items()}
+    busiest = max(presences.values(), default=0.0)
     out: dict[str, Score] = {}
     for slug, (current, previous) in stats.items():
         cur = len(current)
@@ -83,8 +99,13 @@ def score_topics(mentions: dict[str, list[Mention]], now: datetime, all_sources:
             continue
         comparable = scale is None or any(v > 0 for v in scale.values())
         sources = sorted({m.source for m in current})
-        volume = math.log1p(cur) / math.log1p(busiest) if busiest else 0.0
-        growth = ((comparable_cur - prev) / (comparable_cur + prev) + 1) / 2 if comparable and (comparable_cur + prev) else 0.5
+        if source_totals:
+            volume = math.sqrt(presences[slug] / busiest) if busiest else 0.0
+        else:
+            volume = math.log1p(cur) / math.log1p(busiest) if busiest else 0.0
+        n = comparable_cur + prev
+        raw_growth = ((comparable_cur - prev) / n + 1) / 2 if comparable and n else 0.5
+        growth = 0.5 + (raw_growth - 0.5) * (n / (n + GROWTH_PRIOR))
         spread = len(sources) / max(all_sources, 1)
         momentum = round(100 * (0.45 * volume + 0.35 * growth + 0.20 * spread))
         if not comparable:

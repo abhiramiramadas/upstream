@@ -24,6 +24,14 @@ SPAM_TEXT = re.compile(
 )
 FORKLESS_STAR_LIMIT = 100
 
+# Repo topics that only name a programming language say what a repo is written in,
+# not what it is about, so they are not used for topic matching.
+LANGUAGE_TAGS = {
+    "typescript", "javascript", "python", "python3", "rust", "rust-lang", "go", "golang", "java", "kotlin",
+    "swift", "c", "cpp", "c-plus-plus", "csharp", "dotnet", "ruby", "php", "dart", "scala", "zig", "lua",
+    "html", "css", "shell", "bash",
+}
+
 
 def is_spam(repo: dict) -> bool:
     text = f"{repo.get('full_name', '')} {repo.get('description') or ''}"
@@ -74,5 +82,7 @@ def parse_repo(repo: dict) -> RawItem | None:
         summary=repo.get("description") or "",
         author=(repo.get("owner") or {}).get("login", ""),
         engagement=int(repo.get("stargazers_count") or 0),
-        extra_text=" ".join(repo.get("topics") or []) + " " + (repo.get("language") or ""),
+        # repo topics are the author's own labels; the language field is not (a TypeScript
+        # repo isn't news about JavaScript runtimes), so it is left out of matching
+        extra_text=" ".join(t for t in (repo.get("topics") or []) if t.lower() not in LANGUAGE_TAGS),
     )

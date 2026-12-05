@@ -27,7 +27,7 @@ def test_failing_source_is_recorded_not_fatal(session, client):
         raise TimeoutError("source timed out")
     runs = run_collection(session, ["hackernews", "broken"], now=NOW, client=client,
                           collectors={**COLLECTORS, "broken": broken})
-    assert runs[0].new_items == 5 and runs[1].error == "TimeoutError: source timed out"
+    assert runs[0].new_items == 6 and runs[1].error == "TimeoutError: source timed out"
 
 
 def test_demo_data_is_replaced_by_live_data(session, client):
@@ -74,3 +74,23 @@ def test_api_demo_then_live(engine, client, monkeypatch):
     assert len(api.get("/api/activity?days=7").json()) == 7
     assert api.get("/api/runs").json()[0]["source"] == "github"
     main_module.app.dependency_overrides.clear()
+
+
+def test_github_language_is_not_a_topic(client):
+    from app.collectors import github
+    from datetime import timedelta
+    wasm = next(i for i in github.collect(client, NOW - timedelta(days=14), until=NOW) if "fast-wasm" in i.title)
+    assert wasm.extra_text == "webassembly"   # language field and language-name topic tag both dropped
+
+
+def test_topic_edits_apply_to_history(session, client, monkeypatch):
+    from app import pipeline, topics
+    collect_all(session, client)
+    quantum = session.exec(select(Trend).where(Trend.slug == "quantum-computing")).one()
+    assert quantum.mentions > 0
+    # drop every quantum phrase: a re-match must remove the old links
+    monkeypatch.setitem(topics._PATTERNS, "quantum-computing", [])
+    pipeline.rematch_all(session)
+    pipeline.rescore(session, NOW)
+    session.refresh(quantum)
+    assert quantum.mentions == 0

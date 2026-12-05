@@ -99,4 +99,4 @@ def test_cli_prints_results(engine, monkeypatch, capsys, client):
     monkeypatch.setattr(cli, "run_collection", lambda s, names: real(s, names, now=NOW, client=client))
     assert cli.main(["hackernews", "github"]) == 0
     out = capsys.readouterr().out
-    assert "hackernews  5 fetched, 5 new" in out and "github" in out
+    assert "hackernews  6 fetched, 6 new" in out and "github" in out

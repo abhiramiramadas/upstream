@@ -28,7 +28,7 @@ class RawItem:
     summary: str = ""
     author: str = ""
     engagement: int = 0
-    extra_text: str = ""     # extra words used for topic matching only (tags, repo topics)
+    extra_text: str = ""     # tags or repo topics: matched like the headline, never displayed
     canonical_url: str = field(init=False)
 
     def __post_init__(self):
@@ -37,8 +37,8 @@ class RawItem:
         self.canonical_url = canonicalize_url(self.url)
 
     @property
-    def text(self) -> str:
-        return f"{self.title}\n{self.summary}\n{self.extra_text}"
+    def headline(self) -> str:
+        return f"{self.title}\n{self.extra_text}"
 
 
 def make_client() -> httpx.Client:
