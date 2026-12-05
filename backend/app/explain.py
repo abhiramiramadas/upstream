@@ -97,7 +97,7 @@ def _split_groups(text: str) -> str:
         numbers: list[int] = []
         for part in re.split(r"\s*(?:,|;|and)\s*", match.group(1).strip()):
             bounds = re.split(r"\s*[–-]\s*", part)
-            if len(bounds) == 2 and bounds[0].isdigit() and bounds[1].isdigit() and 0 < int(bounds[1]) - int(bounds[0]) < 10:
+            if len(bounds) == 2 and bounds[0].isdigit() and bounds[1].isdigit() and int(bounds[1]) < 100 and 0 < int(bounds[1]) - int(bounds[0]) < 10:
                 numbers.extend(range(int(bounds[0]), int(bounds[1]) + 1))
             elif part.isdigit() and int(part) < 100:
                 numbers.append(int(part))
