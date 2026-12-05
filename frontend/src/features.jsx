@@ -1,0 +1,203 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, CalendarDays, FileText, Radar, Star } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+const COMPARE_COLORS = ["#a78bfa", "#65c99b", "#e6b66d"];
+const tooltipStyle = { background: "#151b2a", border: "1px solid #30384a", borderRadius: 9, color: "#fff", fontSize: 11 };
+const shortDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+
+/* ---------- following (kept in this browser only) ---------- */
+
+const FOLLOW_KEY = "upstream.following";
+
+export function useFollowing() {
+  const [following, setFollowing] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem(FOLLOW_KEY) || "[]")); } catch { return new Set(); }
+  });
+  const toggle = (slug) => setFollowing(prev => {
+    const next = new Set(prev);
+    next.has(slug) ? next.delete(slug) : next.add(slug);
+    try { localStorage.setItem(FOLLOW_KEY, JSON.stringify([...next])); } catch { /* storage unavailable: keep in memory */ }
+    return next;
+  });
+  return [following, toggle];
+}
+
+export function FollowButton({ slug, following, onToggle, label = false }) {
+  const on = following.has(slug);
+  return <span role="button" tabIndex={0} className={`follow ${on ? "on" : ""}`} aria-pressed={on}
+    aria-label={on ? "Unfollow" : "Follow"} title={on ? "Following · click to unfollow" : "Follow this trend"}
+    onClick={(e) => { e.stopPropagation(); onToggle(slug); }}
+    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onToggle(slug); } }}>
+    <Star size={14} fill={on ? "currentColor" : "none"}/>{label && <span>{on ? "Following" : "Follow"}</span>}
+  </span>;
+}
+
+/* ---------- sparkline ---------- */
+
+export function Sparkline({ values = [], width = 72, height = 22 }) {
+  const pts = values.map((v, i) => [i, v]).filter(([, v]) => v !== null && v !== undefined);
+  if (pts.length < 2) return <svg className="spark" width={width} height={height} aria-hidden="true"/>;
+  const max = Math.max(...pts.map(([, v]) => v), 1);
+  const x = (i) => (i / (values.length - 1)) * (width - 2) + 1;
+  const y = (v) => height - 2 - (v / max) * (height - 4);
+  const line = pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1];
+  return <svg className="spark" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
+    aria-label={`Daily mentions, latest ${last[1]}`}>
+    <polyline points={line} fill="none" stroke="#a78bfa" strokeWidth="1.5" strokeLinejoin="round"/>
+    <circle cx={x(last[0])} cy={y(last[1])} r="2" fill="#c7baff"/>
+  </svg>;
+}
+
+/* ---------- timeline in the trend detail ---------- */
+
+export function Timeline({ days, values }) {
+  const data = useMemo(() => {
+    const rows = (days || []).map((d, i) => ({ day: shortDate(d), mentions: values?.[i] ?? null }));
+    const first = rows.findIndex(r => r.mentions !== null);
+    return first > 0 ? rows.slice(first) : rows;     // start where history starts
+  }, [days, values]);
+  if (!data.some(d => d.mentions !== null)) return <p className="muted">History builds up from the first collection; check back in a day or two.</p>;
+  return <div className="timeline">
+    <ResponsiveContainer width="100%" height={150}>
+      <AreaChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
+        <defs><linearGradient id="tlFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.3}/><stop offset="100%" stopColor="#a78bfa" stopOpacity={0}/></linearGradient></defs>
+        <CartesianGrid stroke="#252b3a" vertical={false}/>
+        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }} minTickGap={24}/>
+        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }}/>
+        <Tooltip contentStyle={tooltipStyle}/>
+        <Area type="monotone" dataKey="mentions" stroke="#a78bfa" strokeWidth={2} fill="url(#tlFill)" connectNulls={false} isAnimationActive={false}/>
+      </AreaChart>
+    </ResponsiveContainer>
+  </div>;
+}
+
+/* ---------- compare ---------- */
+
+export function Compare({ trends, history, following }) {
+  const options = useMemo(() => [...trends].sort((a, b) => a.name.localeCompare(b.name)), [trends]);
+  const defaults = useMemo(() => {
+    const followed = trends.filter(t => following.has(t.slug)).map(t => t.slug);
+    const top = [...trends].sort((a, b) => b.momentum - a.momentum).map(t => t.slug);
+    return [...new Set([...followed, ...top])].slice(0, 3);
+  }, [trends, following]);
+  const [picked, setPicked] = useState(null);
+  const [range, setRange] = useState(30);
+  const chosen = (picked || defaults).filter(Boolean);
+  const nameOf = (slug) => trends.find(t => t.slug === slug)?.name || slug;
+
+  const days = history?.days || [];
+  const firstWithData = days.findIndex((_, i) => chosen.some(slug => (history?.series?.[slug]?.[i] ?? null) !== null));
+  const start = Math.max(0, days.length - range, firstWithData);
+  const data = days.slice(start).map((d, i) => {
+    const row = { day: shortDate(d) };
+    chosen.forEach(slug => { row[nameOf(slug)] = history.series?.[slug]?.[start + i] ?? null; });
+    return row;
+  });
+  const hasData = data.some(r => chosen.some(s => r[nameOf(s)] !== null && r[nameOf(s)] !== undefined));
+
+  const setSlot = (i, slug) => {
+    const next = [...chosen];
+    next[i] = slug;
+    setPicked(next.filter((s, j) => s && next.indexOf(s) === j));
+  };
+
+  return <section className="panel compare-panel">
+    <div className="compare-controls">
+      {[0, 1, 2].map(i => <label key={i} className="compare-slot">
+        <i style={{ background: COMPARE_COLORS[i] }}/>
+        <select value={chosen[i] || ""} onChange={e => setSlot(i, e.target.value)} aria-label={`Trend ${i + 1}`}>
+          <option value="">{i === 0 ? "Choose a trend" : "Add a trend"}</option>
+          {options.map(t => <option key={t.slug} value={t.slug}>{t.name}</option>)}
+        </select>
+      </label>)}
+      <div className="range" role="group" aria-label="Range">
+        {[14, 30, 90].map(r => <button key={r} className={range === r ? "on" : ""} onClick={() => setRange(r)}>{r}d</button>)}
+      </div>
+    </div>
+    {hasData ? <ResponsiveContainer width="100%" height={260}>
+      <LineChart data={data} margin={{ top: 10, right: 10, left: -18, bottom: 0 }}>
+        <CartesianGrid stroke="#252b3a" vertical={false}/>
+        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }} minTickGap={28}/>
+        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }}/>
+        <Tooltip contentStyle={tooltipStyle}/>
+        <Legend wrapperStyle={{ fontSize: 11, color: "#aab3c3" }}/>
+        {chosen.map((slug, i) => <Line key={slug} type="monotone" dataKey={nameOf(slug)} stroke={COMPARE_COLORS[i]}
+          strokeWidth={2} dot={data.length < 15} connectNulls={false} isAnimationActive={false}/>)}
+      </LineChart>
+    </ResponsiveContainer> : <div className="empty">Daily history builds up from the first collection. Pick trends above; lines appear once there are a few days of data.</div>}
+    <div className="panel-footer">Mentions per day{firstWithData > 0 && days.length - firstWithData < range ? `; history starts ${shortDate(days[firstWithData])} and grows with every collection` : ""}. It ends on the last day every source has fully reported (arXiv publishes papers a day or two after they're dated).</div>
+  </section>;
+}
+
+/* ---------- discoveries ---------- */
+
+export function Discoveries({ items }) {
+  if (!items?.length) return <div className="panel empty-panel">No unlisted phrases are rising fast enough right now. A phrase shows up here when it at least triples week on week across two or more source types.</div>;
+  return <div className="discovery-grid">
+    {items.map(d => <article className="discovery-card" key={d.term}>
+      <div className="discovery-top"><span className="discovery-badge"><Radar size={12}/> New on the radar</span>
+        <span className="change">{d.previous_mentions ? `${d.mentions} vs ${d.previous_mentions}` : `${d.mentions} new`}</span></div>
+      <strong>{d.term}</strong>
+      {d.related?.length > 0 && <p className="related">Also: {d.related.join(", ")}</p>}
+      <p className="discovery-sources">{d.sources.join(" · ")}</p>
+      <ul>{d.items.slice(0, 3).map(i => <li key={i.id}><a href={i.url} target="_blank" rel="noreferrer">{i.title}</a><em>{i.source}</em></li>)}</ul>
+    </article>)}
+  </div>;
+}
+
+/* ---------- weekly reports ---------- */
+
+function TrendLine({ t }) {
+  return <li><span>{t.name}</span><b className={t.change_percent < 0 ? "down" : "up"}>{t.change_percent >= 0 ? "+" : ""}{t.change_percent}%</b></li>;
+}
+
+export function Reports({ index, loadReport }) {
+  const [week, setWeek] = useState(null);
+  const [report, setReport] = useState(null);
+  const [error, setError] = useState(false);
+  const current = week || index?.[0]?.week;
+
+  useEffect(() => {
+    if (!current) return;
+    let active = true;
+    setReport(null); setError(false);
+    loadReport(current).then(r => active && setReport(r)).catch(() => active && setError(true));
+    return () => { active = false; };
+  }, [current, loadReport]);
+
+  if (!index?.length) return <div className="panel empty-panel">The first weekly report appears after the next collection. Each ISO week (Monday to Sunday) gets one, updated through the week and kept afterwards.</div>;
+
+  const inProgress = report && new Date(`${report.period_end}T23:59:59Z`) > new Date();
+  return <section className="panel report-panel">
+    <div className="report-weeks" role="tablist" aria-label="Weeks">
+      {index.map(r => <button key={r.week} role="tab" aria-selected={r.week === current} className={r.week === current ? "on" : ""} onClick={() => setWeek(r.week)}>
+        <CalendarDays size={13}/> {r.week}
+      </button>)}
+    </div>
+    {error && <div className="empty">Couldn't load that report.</div>}
+    {!report && !error && <div className="empty">Loading…</div>}
+    {report && <div className="report">
+      <div className="report-head">
+        <div><h3><FileText size={16}/> Week {report.week.split("-W")[1]}, {report.week.split("-W")[0]}</h3>
+          <p>{shortDate(report.period_start)} – {shortDate(report.period_end)} · {report.items_total.toLocaleString()} items · {inProgress ? "in progress, updated every 6 hours" : "final"}</p></div>
+      </div>
+      <p className="report-summary">{report.summary}</p>
+      <span className="explain-by">{report.summary_model === "evidence-summary" ? "Summary generated from the numbers below" : `Written by ${report.summary_model} from the numbers below`}</span>
+      <div className="report-grid">
+        <div><h4>Leading</h4><ol>{report.top_trends.map(t => <li key={t.slug}><span>{t.name}</span><b>{t.momentum}</b></li>)}</ol></div>
+        <div><h4>Rising</h4>{report.risers.length ? <ul>{report.risers.map(t => <TrendLine key={t.slug} t={t}/>)}</ul> : <p className="muted">Nothing rising with 10+ mentions.</p>}</div>
+        <div><h4>Cooling</h4>{report.fallers.length ? <ul>{report.fallers.map(t => <TrendLine key={t.slug} t={t}/>)}</ul> : <p className="muted">Nothing cooling with 10+ mentions.</p>}</div>
+      </div>
+      {(report.emerging.length > 0 || report.discoveries.length > 0) && <div className="report-grid two">
+        <div><h4>Emerging signals</h4>{report.emerging.length ? <ul>{report.emerging.map(t => <li key={t.slug}><span>{t.name}</span><em>{t.signal_reason}</em></li>)}</ul> : <p className="muted">None this week.</p>}</div>
+        <div><h4>New on the radar</h4>{report.discoveries.length ? <ul>{report.discoveries.map(d => <li key={d.term}><span>{d.term}</span>{d.example && <a href={d.example.url} target="_blank" rel="noreferrer">{d.example.title}</a>}</li>)}</ul> : <p className="muted">Nothing new.</p>}</div>
+      </div>}
+      <h4>Highlights</h4>
+      <div className="report-highlights">{report.highlights.map((h, i) => <a key={i} href={h.url} target="_blank" rel="noreferrer">
+        <span>{h.title}</span><em>{h.source}{h.topic ? ` · ${h.topic}` : ""}</em><ArrowUpRight size={14}/>
+      </a>)}</div>
+    </div>}
+  </section>;
+}

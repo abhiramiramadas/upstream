@@ -306,7 +306,9 @@ npm run dev
     ['Momentum leaderboard','Search and filter trends by category; ranks stay put while you filter.'],
     ['Signal activity chart','Seven-day view of collected signals.'],
     ['Evidence for every trend','Open any trend to see the posts, papers and repos behind its score.'],
-    ['Collect now','Pull fresh data from every source with one click, or on a schedule.'],
+    ['New on the radar','Rising names and phrases that no topic covers yet, grouped into stories.'],
+    ['Timelines, compare and follow','Daily history for every trend, side-by-side charts, and a starred watchlist.'],
+    ['Weekly reports','Every week: what led, what moved, what is new, and the best of each source.'],
     ['Explained, with sources','Each trend says why it is moving, and every claim links to the item it came from.']
   ];
   document.getElementById('feats').innerHTML = feats.map(([b,s]) => `<li>${svg('check',20)}<div><b>${b}</b><span>${s}</span></div></li>`).join('');
@@ -317,8 +319,9 @@ npm run dev
     ['done','Measured momentum and Emerging Signals','Scores from real mentions over time, replacing demo values, and flags for small topics that are accelerating.'],
     ['done','Explanations with citations','Model-written explanations (Claude or Gemini) that cite the collected evidence; invalid citations are stripped.'],
     ['done','Always-on collection','A scheduled GitHub Action collects every 6 hours and publishes a snapshot, so the hosted dashboard shows real data.'],
-    ['now','Topic discovery','Embedding-based clustering to find topics nobody put on the list.'],
-    ['','Timelines and weekly reports','Trend history, side-by-side comparison and a weekly digest.']
+    ['done','Discovery, history and weekly reports','New-on-the-radar phrases, daily timelines kept for a year, comparisons, a watchlist and a permanent weekly report.'],
+    ['now','Semantic topic discovery','Embedding-based clustering, so new topics are found by meaning as well as by name.'],
+    ['','Alerts','A note when a followed trend turns, or a new story breaks.']
   ];
   document.getElementById('road').innerHTML = road.map(([s,t,d]) =>
     `<div class="ms ${s}"><h3>${t}${s==='done'?'<span class="tag live"><i></i>Shipped</span>':s==='now'?'<span class="tag next"><i></i>In progress</span>':''}</h3><p>${d}</p></div>`).join('');

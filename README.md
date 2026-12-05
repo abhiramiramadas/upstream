@@ -77,6 +77,12 @@ npm run build:pages
 
 Until the first successful collection the API serves illustrative sample data, clearly labelled; the first live collection replaces it.
 
+6. **History** — `history.py` keeps daily mentions per topic for 400 days, past the 21-day item archive. Days are recorded only once every source has fully reported them (arXiv dates papers by submission and announces them a day or two later), so the newest days never look artificially quiet.
+7. **New on the radar** — `discover.py` finds names and phrases rising fast across sources that no topic covers: at least tripled week on week, in two or more source types. Single words must be written like names (capitalised mid-sentence in Hacker News or GitHub titles, or acronyms), because arXiv capitalises every word; phrases that share items or word stems are grouped into one story. Promising ones are candidates to add to `TOPICS`.
+8. **Weekly reports** — `report.py` writes one report per ISO week (leaders, risers and fallers with 10+ mentions, emerging signals, discoveries, the best item from each source, and a summary written by the model when a key is set). Reports are updated through the week and kept as JSON in `docs/data/reports/`.
+
+The dashboard adds 30-day sparklines and a timeline per trend, a compare chart for up to three trends, a starred watchlist (kept in your browser), New on the radar, and the weekly reports.
+
 ## API
 | Method | Path | What it returns |
 | --- | --- | --- |
@@ -89,6 +95,10 @@ Until the first successful collection the API serves illustrative sample data, c
 | GET | `/api/activity?days=7` | Items published per day |
 | POST | `/api/collect?sources=` | Run a collection now |
 | GET | `/api/runs` | Recent collection runs and their errors |
+| GET | `/api/history?slugs=&days=30` | Daily mentions per trend |
+| GET | `/api/discoveries` | New on the radar: rising phrases with example items |
+| GET | `/api/reports` | Weekly reports, newest first |
+| GET | `/api/reports/{week}` | One weekly report, e.g. `2026-W49` |
 
 ## Environment
 Copy `backend/.env.example` to `backend/.env` to change sources, RSS feeds, arXiv categories, the lookback window, or to collect on a schedule (`COLLECT_INTERVAL_MINUTES`). No keys are required; `GITHUB_TOKEN` only raises GitHub's rate limit.
@@ -105,9 +115,10 @@ The tests use recorded-shape fixtures for every source, so they run offline.
 1. ~~Connect live sources: Hacker News, GitHub, arXiv and RSS.~~ Done
 2. ~~Calculate momentum from observable activity over time.~~ Done, plus Emerging Signals
 3. ~~AI-generated explanations with citations to collected evidence.~~ Done
-4. Embedding-based topic discovery, to find topics that aren't on the keyword list.
-5. Historical timelines, trend comparison and weekly reports.
+4. ~~Topic discovery~~ Done for names and phrases (New on the radar); next: embedding-based clustering, to find topics by meaning.
+5. ~~Historical timelines, trend comparison and weekly reports.~~ Done, plus a watchlist
 6. ~~Live data on the hosted dashboard.~~ Done, via a scheduled snapshot
+7. Alerts when a followed trend turns or a new story breaks.
 
 ## Important
 Scores measure attention in the sources collected (Hacker News, the configured RSS feeds, arXiv and new GitHub repos), not the whole internet. Topic matching uses a keyword list, so it can miss or misfile items. If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.

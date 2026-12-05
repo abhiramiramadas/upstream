@@ -93,6 +93,20 @@ def looks_like_name(term: str, hits: list[SourceItem]) -> bool:
     return informative >= 2 and named >= 0.6 * informative
 
 
+def display_form(term: str, hits: list[SourceItem]) -> str:
+    """How the phrase is most often written in titles (NSA, CEO Jensen, post-quantum cryptography).
+    arXiv Title Case is skipped; a form found mid-sentence beats one forced by title position."""
+    pattern = re.compile(r"(?<![\w-])" + re.escape(term).replace(r"\ ", r"\s+") + r"(?![\w-])", re.IGNORECASE)
+    counts: dict[str, float] = defaultdict(float)
+    for item in hits:
+        if item.source == "arXiv":
+            continue
+        title = item.title.split(" — ", 1)[1] if item.source == "GitHub" and " — " in item.title else item.title
+        for m in pattern.finditer(title):
+            counts[re.sub(r"\s+", " ", m.group(0))] += 0.3 if _TITLE_START.search(title[:m.start()]) else 1.0
+    return max(counts, key=lambda k: (counts[k], k != k.lower())) if counts else term
+
+
 def discover(session: Session, now: datetime | None = None) -> list[Discovery]:
     now = now or utcnow()
     window = timedelta(days=WINDOW_DAYS)
@@ -188,7 +202,7 @@ def discover(session: Session, now: datetime | None = None) -> list[Discovery]:
             for queue in by_source.values():
                 if queue and len(picked) < 6:
                     picked.append(queue.pop(0))
-        d = Discovery(term=label, related=",".join(related[:6]), mentions=len(hits), previous_mentions=len(g["prev"]),
+        d = Discovery(term=display_form(label, hits), related=",".join(related[:6]), mentions=len(hits), previous_mentions=len(g["prev"]),
                       source_count=len(sources), sources=",".join(sorted(sources)),
                       item_ids=",".join(str(i.id) for i in picked), rank=rank)
         session.add(d)

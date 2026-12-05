@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, Database, Github, Layers3, Newspaper, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, Database, FileText, GitCompare, Github, Layers3, Newspaper, Radar, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { demoActivity, demoSources, demoTrends } from "./data";
+import { Compare, Discoveries, FollowButton, Reports, Sparkline, Timeline, useFollowing } from "./features";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 // Written every 6 hours by .github/workflows/collect.yml; used when the API isn't reachable.
 const SNAPSHOT = import.meta.env.VITE_SNAPSHOT_URL || "../data/snapshot.json";
+const SNAP_DIR = SNAPSHOT.replace(/\/[^/]*$/, "");
+const FOLLOWING = "★ Following";
 
 const pad = (n) => String(n ?? 0).padStart(2, "0");
 const signed = (n) => `${n >= 0 ? "+" : ""}${n}%`;
@@ -65,6 +68,10 @@ function App() {
   const [detail, setDetail] = useState(null);
   const [collecting, setCollecting] = useState(false);
   const [lastRun, setLastRun] = useState(null);
+  const [history, setHistory] = useState(null);
+  const [discoveries, setDiscoveries] = useState([]);
+  const [reportIndex, setReportIndex] = useState([]);
+  const [following, toggleFollow] = useFollowing();
 
   const load = useCallback(async () => {
     try {
@@ -76,6 +83,10 @@ function App() {
       setSources(sourceData);
       setActivity(activityData);
       setMode(statsData.data_mode);
+      // newer endpoints: an older backend without them just leaves these sections empty
+      getJSON("/api/history?days=90").then(setHistory).catch(() => {});
+      getJSON("/api/discoveries").then(setDiscoveries).catch(() => {});
+      getJSON("/api/reports").then(setReportIndex).catch(() => {});
     } catch {
       try {
         const snap = await fetch(SNAPSHOT, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(); return r.json(); });
@@ -85,7 +96,10 @@ function App() {
         setTrends(snap.trends);
         setSources(snap.sources);
         setActivity(snap.activity);
+        setHistory(snap.history || null);
+        setDiscoveries(snap.discoveries || []);
         setMode("snapshot");
+        fetch(`${SNAP_DIR}/reports/index.json`, { cache: "no-cache" }).then(r => (r.ok ? r.json() : [])).then(setReportIndex).catch(() => {});
       } catch {
         setMode("offline");
       }
@@ -110,6 +124,10 @@ function App() {
     return () => { active = false; };
   }, [selected, mode, snapshot]);
 
+  const loadReport = useCallback((week) => (mode === "snapshot"
+    ? fetch(`${SNAP_DIR}/reports/${encodeURIComponent(week)}.json`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    : getJSON(`/api/reports/${encodeURIComponent(week)}`)), [mode]);
+
   async function collectNow() {
     setCollecting(true);
     setLastRun(null);
@@ -132,11 +150,12 @@ function App() {
   const fastestRising = useMemo(() => trends.reduce((best, t) => (!best || t.change_percent > best.change_percent ? t : best), null), [trends]);
   const totalSignals = activity.reduce((sum, d) => sum + d.signals, 0);
 
-  const categories = ["All categories", ...new Set(trends.map(t => t.category))];
+  const categories = ["All categories", ...(live ? [FOLLOWING] : []), ...new Set(trends.map(t => t.category))];
   const filtered = useMemo(() => ranked.filter(t =>
-    (category === "All categories" || t.category === category) &&
+    (category === "All categories" || t.category === category || (category === FOLLOWING && following.has(t.slug))) &&
     `${t.name} ${t.category} ${t.summary}`.toLowerCase().includes(query.toLowerCase())
-  ), [ranked, category, query]);
+  ), [ranked, category, query, following]);
+  const timelineDays = history?.days?.slice(-30);
 
   const pill = { connecting: "Connecting", offline: "Offline · sample data", snapshot: `Snapshot · ${ago(snapshot?.generated_at)}`, demo: "Connected · demo data", live: "Live data" }[mode];
   const signalsValue = stats ? stats.signals_collected : trends.reduce((s, t) => s + (t.mentions || 0), 0);
@@ -159,6 +178,9 @@ function App() {
         <a className="nav-item active" href="#top"><Layers3 size={17}/> Overview</a>
         <a className="nav-item" href="#signals"><Zap size={17}/> Emerging signals</a>
         <a className="nav-item" href="#trends"><TrendingUp size={17}/> Trend explorer</a>
+        <a className="nav-item" href="#compare"><GitCompare size={17}/> Compare</a>
+        <a className="nav-item" href="#radar"><Radar size={17}/> New on the radar</a>
+        <a className="nav-item" href="#reports"><FileText size={17}/> Weekly reports</a>
         <a className="nav-item" href="#sources"><Database size={17}/> Sources</a>
       </nav>
       <div className="sidebar-bottom">
@@ -216,16 +238,18 @@ function App() {
             <div className="panel-header"><div><h3>All trends</h3><p>{live ? "Measured from collected mentions" : "Illustrative momentum scores"} · 0–100</p></div><span className="live-label"><i className={live ? "on" : ""}/> {live ? "LIVE" : "DEMO"}</span></div>
             <div className="filters"><div className="search-box"><Search size={16}/><input placeholder="Search trends..." value={query} onChange={e=>setQuery(e.target.value)}/></div><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></div>
             <div className="trend-list">
-              {filtered.map((trend)=><button className={`trend-row ${selected?.id === trend.id ? "selected" : ""}`} key={trend.id} onClick={()=>setSelected(trend)}>
+              {filtered.map((trend)=><div role="button" tabIndex={0} className={`trend-row ${selected?.id === trend.id ? "selected" : ""}`} key={trend.id}
+                onClick={()=>setSelected(trend)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(trend); } }}>
                 <div className="rank">{pad(rankOf.get(trend.id))}</div>
                 <div className="trend-info"><strong>{trend.name}{trend.is_emerging && <Zap size={12} className="row-zap"/>}</strong><span>{trend.category} · {trend.mentions.toLocaleString()} mentions</span></div>
+                {live && <Sparkline values={trend.series || []}/>}
                 <div className="momentum"><div className="momentum-track"><div style={{width:`${trend.momentum}%`}}/></div><strong>{trend.momentum}</strong></div>
                 <div className={`change ${trend.change_percent < 0 ? "down" : ""}`}>{signed(trend.change_percent)}</div>
-                <ArrowUpRight className="row-arrow" size={16}/>
-              </button>)}
-              {filtered.length === 0 && <div className="empty">{trends.length ? "No trends match that search." : "No topics mentioned yet. Try collecting again later."}</div>}
+                {live ? <FollowButton slug={trend.slug} following={following} onToggle={toggleFollow}/> : <ArrowUpRight className="row-arrow" size={16}/>}
+              </div>)}
+              {filtered.length === 0 && <div className="empty">{category === FOLLOWING ? "You're not following any trends yet. Tap the star on a trend to follow it; it's remembered in this browser." : trends.length ? "No trends match that search." : "No topics mentioned yet. Try collecting again later."}</div>}
             </div>
-            <div className="panel-footer">{live ? "Mentions are matched against a curated topic list; embedding-based topic discovery is on the roadmap." : "Scores are placeholders until the first live collection."}</div>
+            <div className="panel-footer">{live ? "Mentions are matched against a curated topic list. Rising phrases that aren't on it appear under New on the radar." : "Scores are placeholders until the first live collection."}</div>
           </section>
 
           <section className="panel chart-panel">
@@ -235,6 +259,15 @@ function App() {
             <div className="chart-caption"><span><i/> Collected signals</span><span>{live ? "Live series" : "Sample series"}</span></div>
           </section>
         </div>
+
+        <div className="section-heading" id="compare"><div><div className="eyebrow">SIDE BY SIDE</div><h2>Compare trends</h2><p>Daily mentions for up to three trends. Followed trends are picked first.</p></div></div>
+        {live ? <Compare trends={trends} history={history} following={following}/> : <div className="panel empty-panel section-gap">Comparisons use the daily history from live collections.</div>}
+
+        <div className="section-heading" id="radar"><div><div className="eyebrow">DISCOVERY</div><h2>New on the radar</h2><p>Phrases rising fast across sources that aren't on the topic list yet: candidates for new trends.</p></div></div>
+        {live ? <Discoveries items={discoveries}/> : <div className="panel empty-panel section-gap">Discoveries are found in live data.</div>}
+
+        <div className="section-heading" id="reports"><div><div className="eyebrow">WEEKLY</div><h2>Weekly reports</h2><p>One per week: what led, what moved, what's new, and the best of each source.</p></div></div>
+        {live ? <Reports index={reportIndex} loadReport={loadReport}/> : <div className="panel empty-panel section-gap">Weekly reports are written from live data.</div>}
 
         <div className="section-heading source-heading" id="sources"><div><div className="eyebrow">EVIDENCE</div><h2>Recent discoveries</h2><p>The latest posts, papers and repos behind the trends.</p></div></div>
         <section className="panel sources-panel">
@@ -253,7 +286,7 @@ function App() {
       <button className="modal-close" aria-label="Close" onClick={()=>setSelected(null)}>×</button>
       <div className="eyebrow">{selected.is_emerging ? "EMERGING SIGNAL" : "TREND INTELLIGENCE"}</div>
       <h2>{selected.name}</h2>
-      <p className="modal-category">{selected.category}</p>
+      <p className="modal-category">{selected.category}{live && <FollowButton slug={selected.slug} following={following} onToggle={toggleFollow} label/>}</p>
       <p>{selected.summary}</p>
       {selected.is_emerging && <div className="notice modal-notice"><Zap size={17}/><span>Flagged because: {selected.signal_reason}.</span></div>}
       {live && detail?.explanation && <div className="explain-box">
@@ -266,6 +299,10 @@ function App() {
         <div><strong>{selected.mentions.toLocaleString()}</strong><span>{live ? `Mentions this week · ${selected.source_count} source type${selected.source_count === 1 ? "" : "s"}` : "Illustrative mentions"}</span></div>
         <div><strong>{signed(selected.change_percent)}</strong><span>{live ? (selected.compared_mentions || selected.previous_mentions ? `Growth · ${selected.compared_mentions} vs ${selected.previous_mentions} in sources with two weeks of history` : "Growth · not enough history yet") : "Demo growth"}</span></div>
       </div>
+      {live && <div className="evidence">
+        <h3>Daily mentions, last 30 days</h3>
+        <Timeline days={timelineDays} values={detail?.series || selected.series}/>
+      </div>}
       {live && <div className="evidence">
         <h3>Evidence</h3>
         {!detail && <p className="muted">Loading sources…</p>}

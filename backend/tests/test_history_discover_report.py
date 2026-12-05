@@ -65,7 +65,7 @@ def test_history_stops_before_the_slowest_source_is_complete(session):
 def test_discovers_a_new_named_story_and_ignores_generic_words(session):
     seed_two_weeks(session)
     found = discover(session, NOW)
-    assert found and found[0].term in ("zephyr", "zephyr os")
+    assert found and found[0].term == "Zephyr"   # shown as written in titles
     assert found[0].mentions >= 9 and set(found[0].sources.split(",")) >= {"Hacker News", "GitHub"}
     assert all(d.term not in ("notes", "part", "agents") for d in found)
 
@@ -86,7 +86,7 @@ def test_weekly_report(session, tmp_path):
     report = build_report(session, NOW)
     assert report["week"] == week_id(NOW.date()) == "2026-W49"
     assert report["period_start"] == "2026-11-30" and report["period_end"] == "2026-12-06"
-    assert report["top_trends"] and report["discoveries"][0]["term"].startswith("zephyr")
+    assert report["top_trends"] and report["discoveries"][0]["term"] == "Zephyr"
     assert report["summary_model"] == "evidence-summary" and "led the week" in report["summary"]
     write_report_files(report, tmp_path)
     write_report_files({**report, "week": "2026-W48", "period_start": "2026-11-23", "period_end": "2026-11-29"}, tmp_path)
