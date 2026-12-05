@@ -1,6 +1,6 @@
 # UPSTREAM
 
-**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream-starter/docs/app/)** · [landing page](https://abhiramiramadas.github.io/upstream-starter/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream-starter/docs/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
+**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream-starter/app/)** · [landing page](https://abhiramiramadas.github.io/upstream-starter/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream-starter/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
 
 **See what's coming before it arrives.**
 
@@ -57,13 +57,13 @@ Open the URL printed by Vite:
 
 ## Live site
 - Landing page: https://abhiramiramadas.github.io/upstream-starter/
-- Dashboard: https://abhiramiramadas.github.io/upstream-starter/docs/app/
+- Dashboard: https://abhiramiramadas.github.io/upstream-starter/app/
 
 The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (kept on the `upstream-data` branch as a single commit that is replaced each run, so it never grows the repo's history), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
 
 For model-written explanations on the hosted site, add a `GEMINI_API_KEY` repository secret under Settings → Secrets and variables → Actions. A free key from Google AI Studio is enough: UPSTREAM uses Gemini 3.5 Flash-Lite, makes at most ~12 calls per run, spaces them 7 seconds apart, and stops for the run at the first quota or key error, keeping any explanation it already has. `ANTHROPIC_API_KEY` works too (Claude Haiku, paid).
 
-GitHub Pages serves `main` from the repo root; the root `index.html` redirects to `docs/`. After changing the frontend, rebuild and commit `docs/` (the snapshot is kept):
+GitHub Pages serves the `docs/` folder of `main` (Settings → Pages → Deploy from a branch → main → /docs): `docs/index.html` is the landing page, `docs/app/` the dashboard, `docs/data/` the data, and old `/docs/…` links redirect. After changing the frontend, rebuild and commit `docs/` (the snapshot is kept):
 
 ```bash
 cd frontend
