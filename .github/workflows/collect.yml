@@ -28,6 +28,7 @@ jobs:
     env:
       DATABASE_URL: sqlite:///./ci.db
       ARCHIVE: /tmp/upstream-items.json
+      HISTORY: /tmp/upstream-history.json
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -43,14 +44,15 @@ jobs:
         run: |
           if git fetch --depth=1 origin upstream-data 2>/dev/null; then
             git show FETCH_HEAD:items.json > "$ARCHIVE"
+            git show FETCH_HEAD:history.json > "$HISTORY" 2>/dev/null || rm -f "$HISTORY"
           elif [ -f ../data/items.json ]; then
             cp ../data/items.json "$ARCHIVE"   # one-time migration from the old location
           fi
-          python -m app.snapshot import "$ARCHIVE"
+          python -m app.snapshot import "$ARCHIVE" "$HISTORY"
       - name: Collect
         run: python -m app.collect
       - name: Export snapshot
-        run: python -m app.snapshot export ../docs/data "$ARCHIVE"
+        run: python -m app.snapshot export ../docs/data "$ARCHIVE" "$HISTORY"
       - name: Save archive to upstream-data
         working-directory: .
         run: |
@@ -61,8 +63,9 @@ jobs:
           git checkout --orphan upstream-data-tmp
           git rm -rfq .
           cp "$ARCHIVE" items.json
-          printf 'Rolling item archive for UPSTREAM, written by .github/workflows/collect.yml.\nReplaced on every run; not meant to be edited.\n' > README.md
-          git add items.json README.md
+          cp "$HISTORY" history.json
+          printf 'Rolling item archive and daily topic history for UPSTREAM, written by\n.github/workflows/collect.yml. Replaced on every run; not meant to be edited.\n' > README.md
+          git add items.json history.json README.md
           git commit -qm "Rolling archive"
           git push -f origin HEAD:upstream-data
       - name: Commit snapshot

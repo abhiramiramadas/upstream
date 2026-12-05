@@ -30,6 +30,7 @@ class TrendRead(_UTC):
     is_demo: bool
     explanation: str = ""
     explanation_model: str = ""
+    series: list[Optional[int]] = []   # mentions per day, last 30 complete days (None = no data yet)
     updated_at: datetime
 
 
@@ -74,3 +75,18 @@ class Stats(_UTC):
     data_sources: int
     source_names: list[str] = []
     last_collected_at: Optional[datetime]
+
+
+class DiscoveryRead(BaseModel):
+    term: str
+    related: list[str]
+    mentions: int
+    previous_mentions: int
+    sources: list[str]
+    rank: int
+    items: list[SourceItemRead]
+
+
+class HistoryRead(BaseModel):
+    days: list[str]
+    series: dict[str, list[Optional[int]]]

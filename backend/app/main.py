@@ -11,9 +11,11 @@ from sqlmodel import Session, select
 from . import config
 from .collectors import COLLECTORS
 from .database import create_db_and_tables, engine, get_session
-from .models import CollectionRun, SourceItem, Trend, TrendItemLink, utcnow
+from .history import series as history_series
+from .models import CollectionRun, Discovery, Report, SourceItem, Trend, TrendItemLink, utcnow
 from .pipeline import CollectionBusy, has_live_data, run_collection
-from .schemas import ActivityPoint, CollectionRunRead, SourceItemRead, Stats, TrendDetail, TrendRead
+from .schemas import (ActivityPoint, CollectionRunRead, DiscoveryRead, HistoryRead, SourceItemRead, Stats,
+                      TrendDetail, TrendRead)
 from .seed import seed_if_empty
 
 log = logging.getLogger("upstream")
@@ -86,7 +88,9 @@ def list_trends(
         statement = statement.where(Trend.category == category)
     if emerging:
         statement = statement.where(Trend.is_emerging == True)  # noqa: E712
-    return session.exec(statement.order_by(Trend.momentum.desc(), Trend.mentions.desc())).all()
+    trends = session.exec(statement.order_by(Trend.momentum.desc(), Trend.mentions.desc())).all()
+    spark = history_series(session, [t.slug for t in trends])["series"] if trends else {}
+    return [TrendRead(**t.model_dump(), series=spark.get(t.slug, [])) for t in trends]
 
 
 @app.get("/api/signals", response_model=List[TrendRead])
@@ -106,7 +110,8 @@ def get_trend(trend_id: int, limit: int = Query(default=12, le=50), session: Ses
     ).all()
     cited_ids = [int(x) for x in trend.explanation_item_ids.split(",") if x]
     cited = {i.id: i for i in session.exec(select(SourceItem).where(SourceItem.id.in_(cited_ids))).all()} if cited_ids else {}
-    return TrendDetail(**trend.model_dump(), evidence=[SourceItemRead(**i.model_dump()) for i in evidence],
+    spark = history_series(session, [trend.slug])["series"][trend.slug]
+    return TrendDetail(**trend.model_dump(), series=spark, evidence=[SourceItemRead(**i.model_dump()) for i in evidence],
                        citations=[SourceItemRead(**cited[i].model_dump()) for i in cited_ids if i in cited])
 
 
@@ -172,3 +177,44 @@ def collect(
 @app.get("/api/runs", response_model=List[CollectionRunRead])
 def list_runs(limit: int = Query(default=20, le=100), session: Session = Depends(get_session)):
     return session.exec(select(CollectionRun).order_by(CollectionRun.id.desc()).limit(limit)).all()
+
+
+@app.get("/api/history", response_model=HistoryRead)
+def history(slugs: str | None = Query(default=None, description="Comma-separated trend slugs (default: all)"),
+            days: int = Query(default=30, ge=7, le=365), session: Session = Depends(get_session)):
+    wanted = [x for x in (slugs or "").split(",") if x] or list(session.exec(select(Trend.slug)).all())
+    return history_series(session, wanted, days=days)
+
+
+@app.get("/api/discoveries", response_model=List[DiscoveryRead])
+def discoveries(session: Session = Depends(get_session)):
+    out = []
+    for d in session.exec(select(Discovery).order_by(Discovery.rank)).all():
+        ids = [int(x) for x in d.item_ids.split(",") if x]
+        found = {i.id: i for i in session.exec(select(SourceItem).where(SourceItem.id.in_(ids))).all()} if ids else {}
+        out.append(DiscoveryRead(term=d.term, related=[r for r in d.related.split(",") if r], mentions=d.mentions,
+                                 previous_mentions=d.previous_mentions, sources=[x for x in d.sources.split(",") if x],
+                                 rank=d.rank, items=[SourceItemRead(**found[i].model_dump()) for i in ids if i in found]))
+    return out
+
+
+@app.get("/api/reports")
+def list_reports(session: Session = Depends(get_session)):
+    import json
+    out = []
+    for r in session.exec(select(Report).order_by(Report.week.desc())).all():
+        body = json.loads(r.body)
+        out.append({"week": body["week"], "period_start": body["period_start"], "period_end": body["period_end"],
+                    "generated_at": body["generated_at"], "items_total": body["items_total"],
+                    "lead": body["top_trends"][0]["name"] if body.get("top_trends") else None,
+                    "emerging": len(body.get("emerging", [])), "discoveries": len(body.get("discoveries", []))})
+    return out
+
+
+@app.get("/api/reports/{week}")
+def get_report(week: str, session: Session = Depends(get_session)):
+    import json
+    report = session.get(Report, week)
+    if not report:
+        raise HTTPException(status_code=404, detail="No report for that week")
+    return json.loads(report.body)

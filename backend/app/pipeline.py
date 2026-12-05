@@ -200,9 +200,26 @@ def run_collection(
             except Exception:  # explanations are a bonus; never fail a collection over them
                 session.rollback()
                 log.exception("explanations failed")
+            if has_live_data(session):
+                analyse(session, now)
         finally:
             if own_client:
                 client.close()
         return runs
     finally:
         _lock.release()
+
+
+def analyse(session: Session, now: datetime | None = None) -> None:
+    """History, discoveries and this week's report. Each step is independent and best-effort."""
+    from .discover import discover
+    from .history import update_history
+    from .report import build_report, save_report
+    for name, step in (("history", lambda: update_history(session, now)),
+                       ("discoveries", lambda: discover(session, now)),
+                       ("report", lambda: save_report(session, build_report(session, now)))):
+        try:
+            step()
+        except Exception:
+            session.rollback()
+            log.exception("%s failed", name)

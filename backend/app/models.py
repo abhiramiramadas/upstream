@@ -60,3 +60,30 @@ class CollectionRun(SQLModel, table=True):
     fetched: int = 0
     new_items: int = 0
     error: str = ""
+
+
+class TopicDay(SQLModel, table=True):
+    """Mentions of one topic on one (UTC) day. Kept for a year; recomputed while items exist."""
+    slug: str = Field(primary_key=True)
+    day: str = Field(primary_key=True)      # ISO date
+    mentions: int = 0
+
+
+class Discovery(SQLModel, table=True):
+    """A phrase rising fast across sources that no topic covers yet. Rebuilt every run."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    term: str = Field(index=True)
+    related: str = ""            # other phrases grouped in, comma-separated
+    mentions: int = 0
+    previous_mentions: int = 0
+    source_count: int = 0
+    sources: str = ""            # comma-separated
+    item_ids: str = ""           # comma-separated SourceItem ids, best first
+    rank: int = 0
+
+
+class Report(SQLModel, table=True):
+    """Weekly report, one per ISO week (e.g. 2026-W49), as JSON."""
+    week: str = Field(primary_key=True)
+    generated_at: datetime = Field(default_factory=utcnow)
+    body: str = "{}"

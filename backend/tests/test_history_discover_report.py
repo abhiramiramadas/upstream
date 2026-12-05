@@ -1,0 +1,94 @@
+import json
+from datetime import timedelta
+from sqlmodel import Session, select
+from app.discover import discover, looks_like_name, terms
+from app.history import export_history, import_history, series, update_history
+from app.models import SourceItem, TopicDay, Trend, TrendItemLink
+from app.pipeline import rematch_all, rescore, run_collection
+from app.report import build_report, week_id, write_report_files
+from .fixtures import NOW
+
+
+def add(session, ext, title, source, days_ago, engagement=0):
+    item = SourceItem(external_id=ext, canonical_url=f"https://x.example/{ext}", title=title, source=source,
+                      url=f"https://x.example/{ext}", engagement=engagement, published_at=NOW - timedelta(days=days_ago))
+    session.add(item)
+    return item
+
+
+def seed_two_weeks(session):
+    """Every source covers 16 days; a story about 'Zephyr OS' breaks this week."""
+    k = 0
+    for day in range(16):
+        for src in ("Hacker News", "arXiv", "GitHub", "RSS"):
+            k += 1
+            add(session, f"bg{k}", f"Notes on AI agents and robot learning, part {k}", src, day + 0.5)
+    for n, src in enumerate(["Hacker News"] * 4 + ["GitHub"] * 3 + ["RSS"] * 2):
+        add(session, f"z{n}", f"Show HN: the new Zephyr OS release is out ({n})" if src == "Hacker News"
+            else f"user/repo{n} — Drivers for Zephyr OS boards" if src == "GitHub" else f"Why Zephyr OS matters ({n})",
+            src, 1 + n * 0.3, engagement=100 - n)
+    add(session, "z-old", "Zephyr OS 3.0 notes", "Hacker News", 10)
+    session.commit()
+    rematch_all(session)
+    rescore(session, NOW)
+
+
+def test_history_counts_complete_days_and_survives_archive_expiry(session, tmp_path):
+    seed_two_weeks(session)
+    update_history(session, NOW)
+    s = series(session, ["ai-agents"], days=7, now=NOW)
+    assert all(v is not None and v >= 4 for v in s["series"]["ai-agents"])   # 4 sources x 1 item a day
+    # history outlives the items it came from
+    path = tmp_path / "h.json"
+    assert export_history(session, path) > 0
+    for item in session.exec(select(SourceItem)).all():
+        session.delete(item)
+    session.exec(TrendItemLink.__table__.delete())
+    session.exec(TopicDay.__table__.delete())
+    session.commit()
+    assert import_history(session, path) > 0
+    assert series(session, ["ai-agents"], days=7, now=NOW)["series"]["ai-agents"] == s["series"]["ai-agents"]
+
+
+def test_history_stops_before_the_slowest_source_is_complete(session):
+    seed_two_weeks(session)
+    add(session, "late", "AI agents everywhere", "Hacker News", 0.1)   # HN is current, arXiv lags
+    for item in session.exec(select(SourceItem).where(SourceItem.source == "arXiv")).all():
+        if item.published_at > NOW - timedelta(days=3):
+            session.delete(item)
+    session.commit()
+    update_history(session, NOW)
+    days = series(session, ["ai-agents"], days=7, now=NOW)["days"]
+    assert days[-1] <= (NOW - timedelta(days=4)).date().isoformat()
+
+
+def test_discovers_a_new_named_story_and_ignores_generic_words(session):
+    seed_two_weeks(session)
+    found = discover(session, NOW)
+    assert found and found[0].term in ("zephyr", "zephyr os")
+    assert found[0].mentions >= 9 and set(found[0].sources.split(",")) >= {"Hacker News", "GitHub"}
+    assert all(d.term not in ("notes", "part", "agents") for d in found)
+
+
+def test_name_test_ignores_forced_capitals():
+    def item(title, source="Hacker News"):
+        return SourceItem(external_id=title, canonical_url=title, title=title, source=source, url="u")
+    assert looks_like_name("laravel", [item("Laravel for COBOL"), item("Starter kits for Laravel"), item("Why Laravel Go")])
+    assert not looks_like_name("reader", [item("A universal reader for tapes"), item("Reader mode in browsers"),
+                                          item("Is an AI Agent a Medical Reader?", "arXiv")])
+    assert "zephyr kernel" in terms("the new zephyr kernel release")
+
+
+def test_weekly_report(session, tmp_path):
+    seed_two_weeks(session)
+    discover(session, NOW)
+    update_history(session, NOW)
+    report = build_report(session, NOW)
+    assert report["week"] == week_id(NOW.date()) == "2026-W49"
+    assert report["period_start"] == "2026-11-30" and report["period_end"] == "2026-12-06"
+    assert report["top_trends"] and report["discoveries"][0]["term"].startswith("zephyr")
+    assert report["summary_model"] == "evidence-summary" and "led the week" in report["summary"]
+    write_report_files(report, tmp_path)
+    write_report_files({**report, "week": "2026-W48", "period_start": "2026-11-23", "period_end": "2026-11-29"}, tmp_path)
+    index = json.loads((tmp_path / "index.json").read_text())
+    assert [r["week"] for r in index] == ["2026-W49", "2026-W48"]

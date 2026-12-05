@@ -1,7 +1,7 @@
 """Static snapshots, so a backend-less site (GitHub Pages) can show live data.
 
-    python -m app.snapshot import items.json              # restore the rolling archive
-    python -m app.snapshot export ../docs/data items.json
+    python -m app.snapshot import items.json history.json             # restore archive + history
+    python -m app.snapshot export ../docs/data items.json history.json
 
 `export` writes snapshot.json: exactly what the API's endpoints would return, so
 the dashboard reads it with the same code. It also writes the item archive (the
@@ -46,11 +46,18 @@ def export_snapshot(session: Session, out_dir: Path) -> Path:
             "activity": get("/api/activity?days=7"),
             "runs": get("/api/runs?limit=8"),
             "details": {str(t["id"]): get(f"/api/trends/{t['id']}") for t in trends},
+            "discoveries": get("/api/discoveries"),
+            "history": get("/api/history?days=90"),
         }
     finally:
         from .main import app
         app.dependency_overrides.clear()
     out_dir.mkdir(parents=True, exist_ok=True)
+    from .models import Report
+    from .report import week_id, write_report_files
+    current = session.get(Report, week_id(utcnow().date()))
+    if current:
+        write_report_files(json.loads(current.body), out_dir / "reports")
     path = out_dir / "snapshot.json"
     path.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
     return path
@@ -110,17 +117,26 @@ def import_archive(session: Session, path: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
+    """import ITEMS [HISTORY]    |    export OUT_DIR ITEMS [HISTORY]"""
     if not argv or argv[0] not in ("import", "export"):
         print(__doc__)
         return 2
+    from .history import export_history, import_history
+    from .report import import_report_files
     create_db_and_tables()
     with Session(engine) as session:
         if argv[0] == "import":
             print(f"imported {import_archive(session, Path(argv[1]))} items")
+            if len(argv) > 2:
+                print(f"imported {import_history(session, Path(argv[2]))} history rows")
         else:
-            print(f"wrote {export_snapshot(session, Path(argv[1]))}")
+            out = Path(argv[1])
+            print(f"loaded {import_report_files(session, out / 'reports')} past reports")
+            print(f"wrote {export_snapshot(session, out)}")
             if len(argv) > 2:
                 print(f"archived {export_archive(session, Path(argv[2]))} items")
+            if len(argv) > 3:
+                print(f"saved {export_history(session, Path(argv[3]))} history rows")
     return 0
 
 
