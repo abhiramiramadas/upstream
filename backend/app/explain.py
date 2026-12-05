@@ -134,7 +134,8 @@ def summarise_without_ai(trend: Trend, items: list[SourceItem]) -> str:
     sources = sorted({i.source for i in items})
     lead = items[0]
     across = f"across {trend.source_count} source type{'s' if trend.source_count != 1 else ''}"
-    parts = [f"{trend.mentions} mentions this week {across} (evidence below from {', '.join(sources)})."]
+    parts = [f"{trend.mentions} mentions this week {across}; the evidence below, from the last three weeks, "
+             f"comes from {', '.join(sources)}."]
     parts.append(f"The most engaged item is “{lead.title}” [1].")
     if len(items) > 1:
         parts.append(f"Also notable: “{items[1].title}” [2].")
