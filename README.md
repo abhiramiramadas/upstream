@@ -2,6 +2,8 @@
 
 **Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream/app/)** · [landing page](https://abhiramiramadas.github.io/upstream/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
 
+[![UPSTREAM dashboard: trends, explanations with citations, compare, New on the radar and weekly reports](docs/media/tour.gif)](https://abhiramiramadas.github.io/upstream/app/)
+
 **See what's coming before it arrives.**
 
 UPSTREAM is an open-source technology trend intelligence platform. It collects posts, papers and repositories from Hacker News, RSS feeds, arXiv and GitHub, matches them to topics, measures each topic's momentum week over week, and flags **Emerging Signals**: small topics that are accelerating across several independent sources, with the evidence behind every call.
