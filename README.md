@@ -46,6 +46,19 @@ Open the URL printed by Vite:
 - Landing page: http://localhost:5173/
 - Dashboard: http://localhost:5173/app/
 
+## Live site
+- Landing page: https://abhiramiramadas.github.io/upstream-starter/
+- Dashboard: https://abhiramiramadas.github.io/upstream-starter/docs/app/
+
+GitHub Pages serves `main` from the repo root, and the root `index.html` redirects to the built site in `docs/`. The hosted dashboard has no backend, so it runs in demo mode with the sample data.
+
+After changing the frontend, rebuild the site and commit `docs/`:
+
+```bash
+cd frontend
+npm run build:pages
+```
+
 ## Environment
 The first milestone runs without API keys. Copy `backend/.env.example` to `backend/.env` when you are ready to add integrations.
 
