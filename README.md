@@ -1,5 +1,7 @@
 # UPSTREAM
 
+**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream-starter/docs/app/)** · [landing page](https://abhiramiramadas.github.io/upstream-starter/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream-starter/docs/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
+
 **See what's coming before it arrives.**
 
 UPSTREAM is an open-source technology trend intelligence platform. It collects posts, papers and repositories from Hacker News, RSS feeds, arXiv and GitHub, matches them to topics, measures each topic's momentum week over week, and flags **Emerging Signals**: small topics that are accelerating across several independent sources, with the evidence behind every call.
@@ -13,7 +15,7 @@ UPSTREAM is an open-source technology trend intelligence platform. It collects p
 - Node.js 20+
 - Python 3.10+
 
-## Run locally
+## Run your own copy (developers)
 
 ### 1. Backend
 
@@ -118,7 +120,7 @@ The tests use recorded-shape fixtures for every source, so they run offline.
 4. ~~Topic discovery~~ Done for names and phrases (New on the radar); next: embedding-based clustering, to find topics by meaning.
 5. ~~Historical timelines, trend comparison and weekly reports.~~ Done, plus a watchlist
 6. ~~Live data on the hosted dashboard.~~ Done, via a scheduled snapshot
-7. Alerts when a followed trend turns or a new story breaks.
+7. ~~Alerts~~ Done: since-your-last-visit changes in the dashboard, and an RSS feed (`docs/data/alerts.json` → `alerts.xml`)
 
 ## Important
 Scores measure attention in the sources collected (Hacker News, the configured RSS feeds, arXiv and new GitHub repos), not the whole internet. Topic matching uses a keyword list, so it can miss or misfile items. If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.

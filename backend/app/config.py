@@ -68,3 +68,8 @@ def gemini_min_interval() -> float:
 def explain_top_n() -> int:
     """How many trends (by momentum) get an explanation each run; keeps AI cost bounded."""
     return int(os.getenv("EXPLAIN_TOP_N", "12"))
+
+
+def site_url() -> str:
+    """Public dashboard URL, used for links in the alerts feed."""
+    return os.getenv("SITE_URL", "https://abhiramiramadas.github.io/upstream-starter/docs/app/")

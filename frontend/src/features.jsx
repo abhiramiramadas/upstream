@@ -201,3 +201,83 @@ export function Reports({ index, loadReport }) {
     </div>}
   </section>;
 }
+
+/* ---------- since your last visit ---------- */
+
+const SEEN_KEY = "upstream.lastSeen";
+
+function readSeen() {
+  try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch { return null; }
+}
+
+function baselineOf(trends, discoveries, dataTime) {
+  return {
+    at: dataTime,
+    trends: Object.fromEntries(trends.map(t => [t.slug, { m: t.momentum, c: t.change_percent, e: t.is_emerging }])),
+    radar: discoveries.map(d => d.term.toLowerCase()),
+  };
+}
+
+/** Alerts computed in the browser: what changed in the data since this browser last marked it seen. */
+export function useSinceLastVisit({ trends, discoveries, dataTime, following, enabled }) {
+  const [seen, setSeen] = useState(readSeen);
+  const save = (value) => {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(value)); } catch { /* storage unavailable */ }
+    setSeen(value);
+  };
+
+  const alerts = useMemo(() => {
+    if (!enabled || !seen || !dataTime || seen.at === dataTime) return [];
+    const out = [];
+    for (const t of trends) {
+      const before = seen.trends?.[t.slug];
+      const followed = following.has(t.slug);
+      if (!before) continue;
+      if (t.is_emerging && !before.e) {
+        out.push({ key: `e:${t.slug}`, kind: "emerging", followed, trend: t, text: `${t.name} is now an emerging signal`, detail: t.signal_reason });
+      } else if (followed && Math.sign(Math.round(t.change_percent)) !== Math.sign(Math.round(before.c)) && Math.abs(t.change_percent - before.c) >= 15) {
+        out.push({ key: `t:${t.slug}`, kind: t.change_percent > before.c ? "up" : "down", followed, trend: t,
+          text: `${t.name} turned ${t.change_percent > before.c ? "upward" : "downward"}`, detail: `${before.c >= 0 ? "+" : ""}${before.c}% → ${t.change_percent >= 0 ? "+" : ""}${t.change_percent}% week over week` });
+      } else if (followed && Math.abs(t.momentum - before.m) >= 10) {
+        out.push({ key: `m:${t.slug}`, kind: t.momentum > before.m ? "up" : "down", followed, trend: t,
+          text: `${t.name} momentum ${t.momentum > before.m ? "rose" : "fell"} to ${t.momentum}`, detail: `It was ${before.m} when you last looked.` });
+      }
+    }
+    const known = new Set(seen.radar || []);
+    for (const d of discoveries) {
+      if (!known.has(d.term.toLowerCase())) {
+        out.push({ key: `r:${d.term}`, kind: "radar", followed: false, discovery: d, text: `New on the radar: ${d.term}`,
+          detail: `${d.mentions} mentions this week across ${d.sources.join(", ")}` });
+      }
+    }
+    return out.sort((a, b) => Number(b.followed) - Number(a.followed));
+  }, [enabled, seen, dataTime, trends, discoveries, following]);
+
+  // first visit, or new data with nothing worth flagging: just remember where things stand
+  useEffect(() => {
+    if (!enabled || !dataTime || !trends.length) return;
+    if (!seen || (seen.at !== dataTime && alerts.length === 0)) save(baselineOf(trends, discoveries, dataTime));
+  }, [enabled, dataTime, trends, discoveries, alerts.length]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  const markSeen = () => save(baselineOf(trends, discoveries, dataTime));
+  return { alerts, lastSeenAt: seen?.at, markSeen };
+}
+
+export function AlertsPanel({ alerts, lastSeenAt, onSeen, onOpenTrend, feedUrl }) {
+  if (!alerts.length) return null;
+  const since = lastSeenAt ? new Date(lastSeenAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+  return <section className="alerts-panel" id="alerts" aria-label="Since your last visit">
+    <div className="alerts-head">
+      <div><strong>Since your last visit</strong>{since && <span>Data from {since} compared with now</span>}</div>
+      <button onClick={onSeen}>Mark as seen</button>
+    </div>
+    <ul>{alerts.slice(0, 8).map(a => <li key={a.key} className={`alert-${a.kind}`}>
+      {a.followed && <Star size={12} fill="currentColor" className="alert-star"/>}
+      {a.trend ? <button className="alert-link" onClick={() => onOpenTrend(a.trend)}>{a.text}</button>
+        : <a className="alert-link" href={a.discovery.items?.[0]?.url || "#radar"} target={a.discovery.items?.[0] ? "_blank" : undefined} rel="noreferrer">{a.text}</a>}
+      {a.detail && <em>{a.detail}</em>}
+    </li>)}</ul>
+    {alerts.length > 8 && <p className="muted">and {alerts.length - 8} more</p>}
+    {feedUrl && <p className="alerts-feed">Want these without opening the site? <a href={feedUrl} target="_blank" rel="noreferrer">Subscribe to the alerts feed (RSS)</a>.</p>}
+  </section>;
+}

@@ -58,6 +58,8 @@ def export_snapshot(session: Session, out_dir: Path) -> Path:
     current = session.get(Report, week_id(utcnow().date()))
     if current:
         write_report_files(json.loads(current.body), out_dir / "reports")
+    from .alerts import update_feed
+    update_feed(session, out_dir, utcnow())
     path = out_dir / "snapshot.json"
     path.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
     return path

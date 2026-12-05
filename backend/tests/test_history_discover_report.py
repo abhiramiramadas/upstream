@@ -92,3 +92,19 @@ def test_weekly_report(session, tmp_path):
     write_report_files({**report, "week": "2026-W48", "period_start": "2026-11-23", "period_end": "2026-11-29"}, tmp_path)
     index = json.loads((tmp_path / "index.json").read_text())
     assert [r["week"] for r in index] == ["2026-W49", "2026-W48"]
+
+
+def test_alerts_feed_announces_each_event_once(session, tmp_path):
+    import xml.etree.ElementTree as ET
+    from app.alerts import update_feed
+    seed_two_weeks(session)
+    discover(session, NOW)
+    first = update_feed(session, tmp_path, NOW)
+    assert first >= 1
+    assert update_feed(session, tmp_path, NOW + timedelta(hours=6)) == 0          # same week: nothing new
+    rss = ET.parse(tmp_path / "alerts.xml").getroot()
+    items = rss.findall("./channel/item")
+    assert len(items) == first and any("Zephyr" in i.findtext("title") for i in items)
+    assert len({i.findtext("guid") for i in items}) == len(items)
+    # next week the same story can be announced again, as a new event
+    assert update_feed(session, tmp_path, NOW + timedelta(days=7)) >= 1

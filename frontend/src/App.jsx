@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, Database, FileText, GitCompare, Github, Layers3, Newspaper, Radar, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { Activity, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Database, FileText, GitCompare, Github, Layers3, Newspaper, Radar, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { demoActivity, demoSources, demoTrends } from "./data";
-import { Compare, Discoveries, FollowButton, Reports, Sparkline, Timeline, useFollowing } from "./features";
+import { AlertsPanel, Compare, Discoveries, FollowButton, Reports, Sparkline, Timeline, useFollowing, useSinceLastVisit } from "./features";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 // Only look for a backend when the page itself is local (or an API URL was configured at build time).
@@ -166,6 +166,9 @@ function App() {
     `${t.name} ${t.category} ${t.summary}`.toLowerCase().includes(query.toLowerCase())
   ), [ranked, category, query, following]);
   const timelineDays = history?.days?.slice(-30);
+  const dataTime = mode === "snapshot" ? snapshot?.generated_at : stats?.last_collected_at;
+  const { alerts, lastSeenAt, markSeen } = useSinceLastVisit({ trends, discoveries, dataTime, following, enabled: live });
+  const feedUrl = mode === "snapshot" ? new URL(`${SNAP_DIR}/alerts.xml`, window.location.href).href : null;
 
   const pill = { connecting: "Connecting", offline: "Offline · sample data", snapshot: `Snapshot · ${ago(snapshot?.generated_at)}`, demo: "Connected · demo data", live: "Live data" }[mode];
   const signalsValue = stats ? stats.signals_collected : trends.reduce((s, t) => s + (t.mentions || 0), 0);
@@ -204,6 +207,7 @@ function App() {
       <header className="topbar">
         <div className="breadcrumb">Workspace <span>/</span> <b>Overview</b></div>
         <div className="top-actions">
+          {alerts.length > 0 && <a className="bell" href="#alerts" aria-label={`${alerts.length} new since your last visit`}><Bell size={16}/><b>{alerts.length}</b></a>}
           <span className={`api-pill ${live ? "online" : ""}`}><i/> {pill}</span>
           {canCollect && <button className="collect-button" onClick={collectNow} disabled={collecting}>
             <RefreshCw size={15} className={collecting ? "spin" : ""}/> {collecting ? "Collecting…" : "Collect now"}
@@ -218,6 +222,8 @@ function App() {
         </div>
 
         <div className={`notice ${live ? "notice-live" : ""}`}><div className="notice-icon"><Sparkles size={17}/></div><div><strong>{notice[0]}</strong><span>{notice[1]}</span></div><span className="demo-tag">{live ? "LIVE" : "PREVIEW"}</span></div>
+
+        <AlertsPanel alerts={alerts} lastSeenAt={lastSeenAt} onSeen={markSeen} onOpenTrend={setSelected} feedUrl={feedUrl}/>
 
         {lastRun && <div className={`run-result ${lastRun.error ? "bad" : ""}`}>
           {lastRun.error ? `Collection failed: ${lastRun.error}` : lastRun.runs.map(r => <span key={r.id}><b>{r.source}</b> {r.error ? `failed — ${r.error}` : `${r.new_items} new of ${r.fetched}`}</span>)}
@@ -288,7 +294,7 @@ function App() {
           </a>)}
           {sources.length === 0 && <div className="empty">No items yet.</div>}
         </section>
-        <footer>UPSTREAM <span>·</span> Built to find signal in the noise. <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
+        <footer>UPSTREAM <span>·</span> Built to find signal in the noise.{feedUrl && <> <span>·</span> <a className="footer-feed" href={feedUrl} target="_blank" rel="noreferrer">Alerts feed (RSS)</a></>} <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
       </section>
     </main>
 

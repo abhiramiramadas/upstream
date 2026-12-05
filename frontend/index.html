@@ -68,6 +68,7 @@ p{margin:0}a{color:inherit}
 .hero h1 span{color:var(--acc2)}
 .hero .lede{margin:20px auto 0;text-align:center}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.cta-note{margin-top:14px;font-size:14px;color:var(--muted)}.cta-note a{color:var(--soft)}
 .river{position:relative;margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--line);background:linear-gradient(#0b0f18,#0d1220)}
 .river svg{display:block;width:100%;height:auto;max-height:520px}
 .river text{font:600 15px 'DM Sans',sans-serif;fill:var(--soft)}
@@ -83,8 +84,9 @@ p{margin:0}a{color:inherit}
     <p class="lede">UPSTREAM watches where new ideas first surface — Hacker News threads, GitHub repos, arXiv papers, RSS — and shows you which topics are gathering momentum, with the evidence behind every call.</p>
     <div class="cta">
       <a class="btn primary demo-link" href="app/">Open the live dashboard <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-      <a class="btn ghost" href="https://github.com/abhiramiramadas/upstream-starter">View on GitHub</a>
+      <a class="btn ghost" href="data/alerts.xml">Get alerts (RSS)</a>
     </div>
+    <p class="cta-note">Free, nothing to install. Updated every 6 hours. <a href="https://github.com/abhiramiramadas/upstream-starter">Source on GitHub</a>.</p>
   </div>
   <div class="river" aria-label="Diagram: four sources flow like tributaries into one channel where trends form">
     <div class="river-scroll" id="rs"><svg id="river" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" role="img">
@@ -213,9 +215,9 @@ pre .c{color:#6f7a8f}
 </style>
 <section class="band run" id="run">
   <div class="wrap">
-    <div class="kicker">Run it locally</div>
-    <h2 class="h2">Two terminals, about two minutes.</h2>
-    <p class="lede">No API keys needed for the first milestone. Requires Node.js 20+ and Python 3.10+.</p>
+    <div class="kicker">For developers</div>
+    <h2 class="h2">Run your own copy.</h2>
+    <p class="lede"><strong style="color:var(--ink)">Just want to use it?</strong> <a class="demo-link" href="app/" style="color:var(--acc2)">Open the live dashboard</a>: nothing to install, refreshed every 6 hours. To run your own instance and collect on demand, you need Node.js 20+ and Python 3.10+; no API keys are required.</p>
     <div class="run-grid">
       <div class="code"><div class="code-h">Backend · FastAPI <button class="copy" data-for="be">Copy</button></div>
 <pre id="be">cd backend
@@ -244,7 +246,7 @@ npm run dev
 <footer class="foot">
   <div class="wrap">
     <span><b style="color:var(--ink);letter-spacing:.12em;font-family:'Space Grotesk'">UPSTREAM</b> · Built to find signal in the noise.</span>
-    <span>Built by <a href="https://github.com/abhiramiramadas">Abhirami Ramadas</a> · <a href="https://github.com/abhiramiramadas/upstream-starter">Source on GitHub</a></span>
+    <span><a href="data/alerts.xml">Alerts feed (RSS)</a> · Built by <a href="https://github.com/abhiramiramadas">Abhirami Ramadas</a> · <a href="https://github.com/abhiramiramadas/upstream-starter">Source on GitHub</a></span>
   </div>
 </footer>
 
@@ -309,6 +311,7 @@ npm run dev
     ['New on the radar','Rising names and phrases that no topic covers yet, grouped into stories.'],
     ['Timelines, compare and follow','Daily history for every trend, side-by-side charts, and a starred watchlist.'],
     ['Weekly reports','Every week: what led, what moved, what is new, and the best of each source.'],
+    ['Alerts','See what changed since your last visit, or subscribe to the RSS feed and never open the site.'],
     ['Explained, with sources','Each trend says why it is moving, and every claim links to the item it came from.']
   ];
   document.getElementById('feats').innerHTML = feats.map(([b,s]) => `<li>${svg('check',20)}<div><b>${b}</b><span>${s}</span></div></li>`).join('');
@@ -321,7 +324,7 @@ npm run dev
     ['done','Always-on collection','A scheduled GitHub Action collects every 6 hours and publishes a snapshot, so the hosted dashboard shows real data.'],
     ['done','Discovery, history and weekly reports','New-on-the-radar phrases, daily timelines kept for a year, comparisons, a watchlist and a permanent weekly report.'],
     ['now','Semantic topic discovery','Embedding-based clustering, so new topics are found by meaning as well as by name.'],
-    ['','Alerts','A note when a followed trend turns, or a new story breaks.']
+    ['done','Alerts','Since-your-last-visit changes for followed trends, and an RSS feed of new signals, stories and reports.']
   ];
   document.getElementById('road').innerHTML = road.map(([s,t,d]) =>
     `<div class="ms ${s}"><h3>${t}${s==='done'?'<span class="tag live"><i></i>Shipped</span>':s==='now'?'<span class="tag next"><i></i>In progress</span>':''}</h3><p>${d}</p></div>`).join('');
