@@ -48,16 +48,16 @@ def evidence_for(session: Session, trend: Trend) -> list[SourceItem]:
     Engagement isn't comparable across sources (GitHub stars dwarf HN points, arXiv
     has none), so a plain sort would only ever show one source.
     """
-    candidates = session.exec(
-        select(SourceItem).join(TrendItemLink, TrendItemLink.item_id == SourceItem.id)
-        .where(TrendItemLink.trend_id == trend.id, SourceItem.is_demo == False)  # noqa: E712
-        .order_by(SourceItem.engagement.desc(), SourceItem.published_at.desc(), SourceItem.id)
-        .limit(EVIDENCE_LIMIT * 6)
-    ).all()
-    by_source: dict[str, list[SourceItem]] = {}
-    for item in candidates:
-        by_source.setdefault(item.source, []).append(item)
-    queues = sorted(by_source.values(), key=lambda q: -q[0].engagement)
+    base = (select(SourceItem).join(TrendItemLink, TrendItemLink.item_id == SourceItem.id)
+            .where(TrendItemLink.trend_id == trend.id, SourceItem.is_demo == False))  # noqa: E712
+    sources = session.exec(base.with_only_columns(SourceItem.source).distinct()).all()
+    by_source = {
+        src: list(session.exec(base.where(SourceItem.source == src)
+                               .order_by(SourceItem.engagement.desc(), SourceItem.published_at.desc(), SourceItem.id)
+                               .limit(EVIDENCE_LIMIT)).all())
+        for src in sources
+    }
+    queues = sorted((q for q in by_source.values() if q), key=lambda q: (-q[0].engagement, q[0].source))
     picked: list[SourceItem] = []
     while len(picked) < EVIDENCE_LIMIT and any(queues):
         for queue in queues:

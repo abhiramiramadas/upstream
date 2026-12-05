@@ -100,3 +100,18 @@ def test_cli_prints_results(engine, monkeypatch, capsys, client):
     assert cli.main(["hackernews", "github"]) == 0
     out = capsys.readouterr().out
     assert "hackernews  6 fetched, 6 new" in out and "github" in out
+
+
+def test_evidence_reaches_sources_without_engagement(session, client):
+    from app.models import SourceItem
+    collect(session, client)
+    agents = session.exec(select(Trend).where(Trend.slug == "ai-agents")).one()
+    # bury arXiv under many high-engagement GitHub items
+    from app.models import TrendItemLink
+    for k in range(60):
+        item = SourceItem(external_id=f"github:x{k}", canonical_url=f"https://github.com/x/{k}", title=f"x/{k} agents",
+                          source="GitHub", url=f"https://github.com/x/{k}", engagement=5000 + k, published_at=NOW)
+        session.add(item); session.flush()
+        session.add(TrendItemLink(trend_id=agents.id, item_id=item.id))
+    session.commit()
+    assert "arXiv" in {i.source for i in explain.evidence_for(session, agents)}
