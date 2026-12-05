@@ -263,8 +263,8 @@ function App() {
       </div>}
       <div className="modal-metrics">
         <div><strong>{selected.momentum}/100</strong><span>{live ? "Momentum" : "Demo momentum"}</span></div>
-        <div><strong>{selected.mentions.toLocaleString()}</strong><span>{live ? `This week (last: ${selected.previous_mentions})` : "Illustrative mentions"}</span></div>
-        <div><strong>{signed(selected.change_percent)}</strong><span>{live ? `Growth · ${selected.source_count} source types` : "Demo growth"}</span></div>
+        <div><strong>{selected.mentions.toLocaleString()}</strong><span>{live ? `Mentions this week · ${selected.source_count} source type${selected.source_count === 1 ? "" : "s"}` : "Illustrative mentions"}</span></div>
+        <div><strong>{signed(selected.change_percent)}</strong><span>{live ? (selected.compared_mentions || selected.previous_mentions ? `Growth · ${selected.compared_mentions} vs ${selected.previous_mentions} in sources with two weeks of history` : "Growth · not enough history yet") : "Demo growth"}</span></div>
       </div>
       {live && <div className="evidence">
         <h3>Evidence</h3>

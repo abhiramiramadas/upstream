@@ -1,4 +1,5 @@
 from datetime import timedelta
+import httpx
 from app.collectors import arxiv, github, hackernews, rss
 from app.collectors.base import canonicalize_url
 from .fixtures import NOW
@@ -12,8 +13,8 @@ def test_canonicalize_url_strips_tracking_and_normalises():
 
 
 def test_hackernews_parses_hits_and_skips_untitled(client):
-    items = hackernews.collect(client, SINCE)
-    assert [i.external_id for i in items] == ["hn:101", "hn:102", "hn:103", "hn:104"]
+    items = sorted(hackernews.collect(client, SINCE, until=NOW), key=lambda i: i.external_id)
+    assert [i.external_id for i in items] == ["hn:101", "hn:102", "hn:103", "hn:104", "hn:106"]   # each day queried once, no repeats
     ask = items[2]
     assert ask.url == "https://news.ycombinator.com/item?id=103"   # no external link -> discussion
     assert items[0].engagement == 160 and items[0].source == "Hacker News"
@@ -22,28 +23,51 @@ def test_hackernews_parses_hits_and_skips_untitled(client):
 def test_rss_filters_old_entries_and_cleans_html(client, monkeypatch):
     monkeypatch.setenv("RSS_FEEDS", "https://feeds.example/rss")
     items = rss.collect(client, SINCE)
-    assert [i.title for i in items] == ["Why MCP matters for AI agents", "Quantum computer reaches new qubit record"]
+    assert [i.title for i in items] == ["Why MCP matters for AI agents", "Quantum computer reaches new qubit record",
+                                     "Weekly hardware roundup"]
     assert items[0].summary == "The Model Context Protocol, explained."
 
 
 def test_rss_one_bad_feed_does_not_sink_the_rest(client):
     items = rss.collect(client, SINCE, feeds=["https://down.example/feed", "https://feeds.example/rss"])
-    assert len(items) == 2
+    assert len(items) == 3
 
 
 def test_arxiv_strips_version_suffix(client):
-    items = arxiv.collect(client, SINCE)
+    items = arxiv.collect(client, SINCE, pause=0)
     assert items[0].external_id == "arxiv:2612.01234"
     assert items[0].url == "https://arxiv.org/abs/2612.01234"
     assert items[0].author == "A. Researcher"
 
 
 def test_github_uses_topics_for_matching(client):
-    items = github.collect(client, SINCE)
+    items = github.collect(client, SINCE, until=NOW)
     assert items[0].title.startswith("acme/agent-kit")
     assert "mcp" in items[0].extra_text and items[0].engagement == 900
 
 
 def test_github_drops_malware_bait_and_forkless_star_farms(client):
-    names = [i.title.split(" ")[0] for i in github.collect(client, SINCE)]
-    assert names == ["acme/agent-kit", "acme/fast-wasm"]   # small forkless repo is fine; bot-starred ones are not
+    names = sorted(i.title.split(" ")[0] for i in github.collect(client, SINCE, until=NOW))
+    assert names == ["acme/agent-kit", "acme/fast-wasm", "acme/notes"]   # small forkless repo is fine; bot-starred ones are not
+
+
+def test_hackernews_queries_each_day_separately():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.params["numericFilters"])
+        return httpx.Response(200, json={"nbPages": 1, "hits": []})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        hackernews.collect(c, SINCE, until=NOW)
+    assert len(seen) == 14 and len(set(seen)) == 14
+
+
+def test_github_samples_each_week():
+    queries = []
+
+    def handler(request):
+        queries.append(request.url.params["q"])
+        return httpx.Response(200, json={"items": []})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        github.collect(c, SINCE, until=NOW)
+    assert queries[0].startswith("created:2026-11-29..2026-12-05") and queries[1].startswith("created:2026-11-22..2026-11-28")

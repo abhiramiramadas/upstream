@@ -16,7 +16,8 @@ class Trend(SQLModel, table=True):
     summary: str
     momentum: int = 0
     mentions: int = 0            # mentions in the current window
-    previous_mentions: int = 0   # mentions in the window before it
+    previous_mentions: int = 0   # mentions in the window before it (comparable sources, coverage-scaled)
+    compared_mentions: int = 0   # current mentions from sources that also cover the previous window
     change_percent: float = 0.0
     source_count: int = 0
     is_emerging: bool = False

@@ -27,7 +27,7 @@ def test_failing_source_is_recorded_not_fatal(session, client):
         raise TimeoutError("source timed out")
     runs = run_collection(session, ["hackernews", "broken"], now=NOW, client=client,
                           collectors={**COLLECTORS, "broken": broken})
-    assert runs[0].new_items == 4 and runs[1].error == "TimeoutError: source timed out"
+    assert runs[0].new_items == 5 and runs[1].error == "TimeoutError: source timed out"
 
 
 def test_demo_data_is_replaced_by_live_data(session, client):

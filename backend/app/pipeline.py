@@ -4,6 +4,7 @@ import logging
 import threading
 from typing import Callable, Iterable
 import httpx
+from sqlalchemy import func
 from sqlmodel import Session, delete, select
 from . import config
 from .collectors import COLLECTORS
@@ -110,12 +111,17 @@ def rescore(session: Session, now: datetime | None = None) -> None:
         select(SourceItem.source).where(SourceItem.published_at > now - timedelta(days=WINDOW_DAYS),
                                         SourceItem.is_demo == False).distinct()  # noqa: E712
     ).all()
-    scores = score_topics(mentions, now, len(active_sources))
+    coverage = dict(session.exec(
+        select(SourceItem.source, func.min(SourceItem.published_at))
+        .where(SourceItem.is_demo == False).group_by(SourceItem.source)  # noqa: E712
+    ).all())
+    scores = score_topics(mentions, now, len(active_sources), coverage)
     for trend in trends.values():
         s = scores.get(trend.slug)
         trend.momentum = s.momentum if s else 0
         trend.mentions = s.mentions if s else 0
         trend.previous_mentions = s.previous_mentions if s else 0
+        trend.compared_mentions = s.compared_mentions if s else 0
         trend.change_percent = s.change_percent if s else 0.0
         trend.source_count = s.source_count if s else 0
         trend.is_emerging = s.is_emerging if s else False

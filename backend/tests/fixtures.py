@@ -4,6 +4,11 @@ from datetime import datetime, timedelta
 NOW = datetime(2026, 12, 5, 12, 0, 0)
 
 
+def ts(iso_string: str) -> int:
+    from datetime import timezone
+    return int(datetime.strptime(iso_string, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp())
+
+
 def iso(days_ago: float) -> str:
     return (NOW - timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -26,6 +31,8 @@ HN_PAGE = {
         {"objectID": "104", "title": "Agentic coding is changing code review", "url": "https://dev.example/agentic",
          "author": "c", "points": 60, "num_comments": 5, "created_at": iso(10)},
         {"objectID": "105", "title": None, "url": "https://x.example", "created_at": iso(1)},
+        {"objectID": "106", "title": "Ask HN: Who is hiring?", "url": None, "author": "whoishiring",
+         "points": 300, "num_comments": 900, "created_at": iso(13)},
     ],
 }
 
@@ -35,6 +42,8 @@ RSS_FEED = f"""<?xml version="1.0"?>
 <guid>e-1</guid><pubDate>{rfc822(1.5)}</pubDate><description>&lt;p&gt;The Model Context Protocol, explained.&lt;/p&gt;</description></item>
 <item><title>Quantum computer reaches new qubit record</title><link>https://news.example/quantum</link>
 <guid>e-2</guid><pubDate>{rfc822(4)}</pubDate></item>
+<item><title>Weekly hardware roundup</title><link>https://news.example/roundup</link>
+<guid>e-4</guid><pubDate>{rfc822(12)}</pubDate></item>
 <item><title>Old news</title><link>https://news.example/old</link><guid>e-3</guid><pubDate>{rfc822(40)}</pubDate></item>
 </channel></rss>""".encode()
 
@@ -46,6 +55,9 @@ ARXIV_FEED = f"""<?xml version="1.0" encoding="UTF-8"?>
 <entry><id>http://arxiv.org/abs/2612.05678v1</id><published>{iso(3)}</published>
 <title>Error Mitigation for Qubits</title><summary>Quantum error correction on 100 qubits.</summary>
 <author><name>B. Physicist</name></author></entry>
+<entry><id>http://arxiv.org/abs/2611.09999v1</id><published>{iso(12)}</published>
+<title>A Survey of Graph Algorithms</title><summary>Classic results.</summary>
+<author><name>C. Theorist</name></author></entry>
 </feed>""".encode()
 
 GITHUB_PAGE = {
@@ -56,6 +68,9 @@ GITHUB_PAGE = {
         {"id": 9002, "full_name": "acme/fast-wasm", "html_url": "https://github.com/acme/fast-wasm",
          "description": None, "stargazers_count": 50, "created_at": iso(5),
          "owner": {"login": "acme"}, "topics": ["webassembly"], "language": "Rust", "forks_count": 0},
+        {"id": 9005, "full_name": "acme/notes", "html_url": "https://github.com/acme/notes",
+         "description": "Personal notes app", "stargazers_count": 40, "forks_count": 3, "created_at": iso(12),
+         "owner": {"login": "acme"}, "topics": [], "language": "Go"},
         {"id": 9003, "full_name": "bot123/topaz-video-ai-5", "html_url": "https://github.com/bot123/topaz-video-ai-5",
          "description": "Topaz Video AI 5 for Windows 10/11. Upscales video.", "stargazers_count": 330,
          "forks_count": 0, "created_at": iso(2), "owner": {"login": "bot123"}, "topics": ["ai"], "language": "Rust"},

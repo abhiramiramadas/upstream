@@ -24,7 +24,7 @@ _CITE = re.compile(r"\[(\d+)\]")
 
 PROMPT = """You are the analyst for UPSTREAM, a technology trend tracker.
 Topic: {name} ({category})
-Activity: {mentions} mentions in the last 7 days vs {previous} in the 7 days before, across {sources}.
+Activity: {mentions} mentions in the last 7 days, across {sources}.
 
 Evidence (numbered):
 {evidence}
@@ -92,8 +92,7 @@ def summarise_without_ai(trend: Trend, items: list[SourceItem]) -> str:
     sources = sorted({i.source for i in items})
     lead = items[0]
     across = f"across {trend.source_count} source type{'s' if trend.source_count != 1 else ''}"
-    parts = [f"{trend.mentions} mentions this week against {trend.previous_mentions} the week before, "
-             f"{across} (evidence below from {', '.join(sources)})."]
+    parts = [f"{trend.mentions} mentions this week {across} (evidence below from {', '.join(sources)})."]
     parts.append(f"The most engaged item is “{lead.title}” [1].")
     if len(items) > 1:
         parts.append(f"Also notable: “{items[1].title}” [2].")
@@ -128,8 +127,7 @@ def current_model() -> str:
 def explain_trend(client: httpx.Client, trend: Trend, items: list[SourceItem]) -> Explanation:
     model = current_model()
     if model != SUMMARY_MODEL:
-        prompt = PROMPT.format(name=trend.name, category=trend.category, mentions=trend.mentions,
-                               previous=trend.previous_mentions, sources=", ".join(sorted({i.source for i in items})),
+        prompt = PROMPT.format(name=trend.name, category=trend.category, mentions=trend.mentions, sources=", ".join(sorted({i.source for i in items})),
                                evidence=_numbered(items))
         try:
             reply = _ask_anthropic(client, prompt) if config.anthropic_key() else _ask_gemini(client, prompt)

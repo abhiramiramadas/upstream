@@ -22,6 +22,7 @@ class TrendRead(_UTC):
     momentum: int
     mentions: int
     previous_mentions: int
+    compared_mentions: int = 0
     change_percent: float
     source_count: int
     is_emerging: bool
