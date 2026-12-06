@@ -1,8 +1,8 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
 1,post-quantum cryptography,phrase,39,3,GitHub; Hacker News; RSS; arXiv,post-quantum; joint statement,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
 2,Buffett,phrase,19,0,GitHub; Hacker News; RSS,warren,Warren Buffett has died,https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html
-3,Bitcoin,phrase,18,0,Hacker News; arXiv,,I pen plotted secp256k1 (Bitcoin's elliptic curve),https://harmonique.one/posts/i-pen-plotted-secp256k1-bitcoin-s-elliptic-curve
-4,NSA,phrase,18,0,Hacker News; RSS,,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+3,NSA,phrase,19,0,Hacker News; RSS,,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+4,Bitcoin,phrase,18,0,Hacker News; arXiv,,I pen plotted secp256k1 (Bitcoin's elliptic curve),https://harmonique.one/posts/i-pen-plotted-secp256k1-bitcoin-s-elliptic-curve
 5,Laravel,phrase,12,0,GitHub; Hacker News,,Laravel for COBOL,https://github.com/pihedy/laravel-cobol
 6,Senate,phrase,7,0,Hacker News; RSS,,Jensen Huang’s defiant approach during appearance before Senate committee,https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031
 7,CEO Jensen,phrase,7,1,Hacker News; RSS,,Read Nvidia CEO Jensen Huang Opening Statement,https://thehill.com/homenews/house/6250733-nvidia-ceo-jensen-huang-opening-statement-read-here/
