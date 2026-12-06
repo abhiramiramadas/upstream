@@ -1,0 +1,20 @@
+slug,name,category,momentum,mentions_this_week,compared_mentions,previous_week,change_percent,source_types,emerging,signal_reason
+small-language-models,Small Language Models,Artificial Intelligence,83,57,57,33,72.7,4,0,
+ai-agents,AI Agents,Artificial Intelligence,80,306,306,355,-13.8,5,0,
+gpu-infrastructure,AI Infrastructure & Chips,Data & Infrastructure,79,132,132,120,10.0,5,0,
+open-source-robotics,Robotics & Embodied AI,Robotics,73,387,387,425,-8.9,5,0,
+open-weight-models,Open-weight Models,Artificial Intelligence,73,80,80,47,70.2,4,0,
+multimodal-generation,Generative Video & Images,Artificial Intelligence,70,93,93,128,-27.3,4,0,
+ai-coding-tools,AI Coding Tools,Developer Tools,59,39,39,40,-2.5,4,0,
+world-models,World Models,Artificial Intelligence,54,88,88,112,-21.4,3,0,
+ai-safety,AI Safety & Alignment,Artificial Intelligence,53,33,33,44,-25.0,5,0,
+quantum-computing,Quantum Computing,Emerging Hardware,51,11,11,4,175.0,4,1,"11 mentions in the last 7 days vs 4 in the 7 before, across GitHub, Hacker News, RSS, arXiv"
+rust,Rust,Languages & Runtimes,49,38,38,32,18.8,2,0,
+mcp,Model Context Protocol,Developer Tools,45,27,27,33,-18.2,3,0,
+security,Security & Vulnerabilities,Security,44,27,27,40,-32.5,3,0,
+rag,Retrieval-Augmented Generation,Artificial Intelligence,43,34,34,29,17.2,3,0,
+js-runtimes,JavaScript & TypeScript,Languages & Runtimes,42,6,6,2,200.0,2,1,"6 mentions in the last 7 days vs 2 in the 7 before, across GitHub, Hacker News"
+local-first,Local-first Software,Developer Tools,37,4,4,6,-33.3,3,0,
+webassembly,WebAssembly,Languages & Runtimes,34,3,3,5,-40.0,2,0,
+reasoning-models,Reasoning Models,Artificial Intelligence,28,21,21,24,-12.5,1,0,
+synthetic-data,Synthetic Data,Data & Infrastructure,28,7,7,4,75.0,1,0,
