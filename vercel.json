@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'static site, nothing to install'",
+  "buildCommand": "echo 'prebuilt into docs/'",
+  "outputDirectory": "docs",
+  "git": { "deploymentEnabled": { "upstream-data": false } },
+  "redirects": [
+    { "source": "/upstream", "destination": "/", "permanent": true },
+    { "source": "/upstream/:path*", "destination": "/:path*", "permanent": true }
+  ]
+}
