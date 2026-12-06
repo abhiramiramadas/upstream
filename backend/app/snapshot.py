@@ -10,6 +10,7 @@ imports first, so week-over-week growth survives between runs.
 """
 from datetime import datetime, timedelta, timezone
 import json
+import os
 import sys
 from pathlib import Path
 from fastapi.testclient import TestClient
@@ -59,7 +60,10 @@ def export_snapshot(session: Session, out_dir: Path) -> Path:
     if current:
         write_report_files(json.loads(current.body), out_dir / "reports")
     from .alerts import update_feed
+    from .opendata import export_csv
     update_feed(session, out_dir, utcnow())
+    items_csv = os.getenv("ITEMS_CSV")   # the workflow publishes the big item list on the data branch
+    export_csv(session, out_dir, Path(items_csv) if items_csv else None)
     path = out_dir / "snapshot.json"
     path.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
     return path

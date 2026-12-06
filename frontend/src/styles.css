@@ -98,3 +98,10 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #c7b
 .discovery-badge.meaning{color:#c7baff;background:#221d3a}
 .via{font-weight:500;color:#c7baff;background:#221d3a;border-radius:4px;padding:1px 5px;margin-left:6px;font-size:9px}
 .profile-feed{margin-left:auto;color:#e6b66d;display:grid;place-items:center;width:28px;height:28px;border-radius:7px}.profile-feed:hover{background:#2a2216}
+.notice-stale{background:#221a12;border-color:#5a4220}.notice-stale .notice-icon{color:#e6b66d!important}
+.copy-link-wrap{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:1px}
+.copy-link{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid #33405a;color:#aab3c3;border-radius:6px;padding:4px 8px;font:500 10px 'DM Sans';cursor:pointer}
+.copy-link:hover{color:#c7baff;border-color:#4a3f80}
+.copy-link-text{width:260px;max-width:60vw;background:#0e1320;border:1px solid #33405a;color:#dfe3ed;border-radius:6px;padding:4px 6px;font-size:10px}
+.report-head h3 .copy-link-wrap{margin-left:12px}
+.chart-loading{border-radius:8px;background:linear-gradient(90deg,#141a28,#1a2132,#141a28);background-size:200% 100%;animation:shimmer 1.4s linear infinite}@keyframes shimmer{to{background-position:-200% 0}}

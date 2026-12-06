@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, CalendarDays, FileText, Radar, Star } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, CalendarDays, FileText, Link2, Radar, Star } from "lucide-react";
+const TimelineChart = lazy(() => import("./charts").then(m => ({ default: m.TimelineChart })));
+const CompareChart = lazy(() => import("./charts").then(m => ({ default: m.CompareChart })));
+export const ChartLoading = ({ height }) => <div className="chart-loading" style={{ height }} aria-label="Loading chart"/>;
 
 const COMPARE_COLORS = ["#a78bfa", "#65c99b", "#e6b66d"];
-const tooltipStyle = { background: "#151b2a", border: "1px solid #30384a", borderRadius: 9, color: "#fff", fontSize: 11 };
 const shortDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
 
 /* ---------- following (kept in this browser only) ---------- */
@@ -60,16 +61,7 @@ export function Timeline({ days, values }) {
   }, [days, values]);
   if (!data.some(d => d.mentions !== null)) return <p className="muted">History builds up from the first collection; check back in a day or two.</p>;
   return <div className="timeline">
-    <ResponsiveContainer width="100%" height={150}>
-      <AreaChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
-        <defs><linearGradient id="tlFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.3}/><stop offset="100%" stopColor="#a78bfa" stopOpacity={0}/></linearGradient></defs>
-        <CartesianGrid stroke="#252b3a" vertical={false}/>
-        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }} minTickGap={24}/>
-        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }}/>
-        <Tooltip contentStyle={tooltipStyle}/>
-        <Area type="monotone" dataKey="mentions" stroke="#a78bfa" strokeWidth={2} fill="url(#tlFill)" connectNulls={false} isAnimationActive={false}/>
-      </AreaChart>
-    </ResponsiveContainer>
+    <Suspense fallback={<ChartLoading height={150}/>}><TimelineChart data={data}/></Suspense>
   </div>;
 }
 
@@ -116,17 +108,7 @@ export function Compare({ trends, history, following }) {
         {[14, 30, 90].map(r => <button key={r} className={range === r ? "on" : ""} onClick={() => setRange(r)}>{r}d</button>)}
       </div>
     </div>
-    {hasData ? <ResponsiveContainer width="100%" height={260}>
-      <LineChart data={data} margin={{ top: 10, right: 10, left: -18, bottom: 0 }}>
-        <CartesianGrid stroke="#252b3a" vertical={false}/>
-        <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }} minTickGap={28}/>
-        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#777f91", fontSize: 10 }}/>
-        <Tooltip contentStyle={tooltipStyle}/>
-        <Legend wrapperStyle={{ fontSize: 11, color: "#aab3c3" }}/>
-        {chosen.map((slug, i) => <Line key={slug} type="monotone" dataKey={nameOf(slug)} stroke={COMPARE_COLORS[i]}
-          strokeWidth={2} dot={data.length < 15} connectNulls={false} isAnimationActive={false}/>)}
-      </LineChart>
-    </ResponsiveContainer> : <div className="empty">Daily history builds up from the first collection. Pick trends above; lines appear once there are a few days of data.</div>}
+    {hasData ? <Suspense fallback={<ChartLoading height={260}/>}><CompareChart data={data} lines={chosen.map((slug, i) => ({ key: nameOf(slug), color: COMPARE_COLORS[i] }))}/></Suspense> : <div className="empty">Daily history builds up from the first collection. Pick trends above; lines appear once there are a few days of data.</div>}
     <div className="panel-footer">Mentions per day{firstWithData > 0 && days.length - firstWithData < range ? `; history starts ${shortDate(days[firstWithData])} and grows with every collection` : ""}. It ends on the last day every source has fully reported (arXiv publishes papers a day or two after they're dated).</div>
   </section>;
 }
@@ -154,8 +136,9 @@ function TrendLine({ t }) {
   return <li><span>{t.name}</span><b className={t.change_percent < 0 ? "down" : "up"}>{t.change_percent >= 0 ? "+" : ""}{t.change_percent}%</b></li>;
 }
 
-export function Reports({ index, loadReport }) {
-  const [week, setWeek] = useState(null);
+export function Reports({ index, loadReport, initialWeek }) {
+  const [week, setWeekState] = useState(initialWeek || null);
+  const setWeek = (w) => { setWeekState(w); setHash(`report-${w}`); };
   const [report, setReport] = useState(null);
   const [error, setError] = useState(false);
   const current = week || index?.[0]?.week;
@@ -167,6 +150,14 @@ export function Reports({ index, loadReport }) {
     loadReport(current).then(r => active && setReport(r)).catch(() => active && setError(true));
     return () => { active = false; };
   }, [current, loadReport]);
+
+  const scrolled = useRef(false);
+  useEffect(() => {   // a shared #report-<week> link: bring the report into view once it has loaded
+    if (initialWeek && report?.week === initialWeek && !scrolled.current) {
+      scrolled.current = true;
+      document.getElementById("reports")?.scrollIntoView({ block: "start" });
+    }
+  }, [report, initialWeek]);
 
   if (!index?.length) return <div className="panel empty-panel">The first weekly report appears after the next collection. Each ISO week (Monday to Sunday) gets one, updated through the week and kept afterwards.</div>;
 
@@ -181,7 +172,7 @@ export function Reports({ index, loadReport }) {
     {!report && !error && <div className="empty">Loading…</div>}
     {report && <div className="report">
       <div className="report-head">
-        <div><h3><FileText size={16}/> Week {report.week.split("-W")[1]}, {report.week.split("-W")[0]}</h3>
+        <div><h3><FileText size={16}/> Week {report.week.split("-W")[1]}, {report.week.split("-W")[0]} <CopyLink hash={`report-${report.week}`}/></h3>
           <p>{shortDate(report.period_start)} – {shortDate(report.period_end)} · {report.items_total.toLocaleString()} items · {inProgress ? "in progress, updated every 6 hours" : "final"}</p></div>
       </div>
       <p className="report-summary">{report.summary}</p>
@@ -281,4 +272,31 @@ export function AlertsPanel({ alerts, lastSeenAt, onSeen, onOpenTrend, feedUrl }
     {alerts.length > 8 && <p className="muted">and {alerts.length - 8} more</p>}
     {feedUrl && <p className="alerts-feed">Want these without opening the site? <a href={feedUrl} target="_blank" rel="noreferrer">Subscribe to the alerts feed (RSS)</a>.</p>}
   </section>;
+}
+
+/* ---------- shareable links ---------- */
+
+export function hashValue(prefix) {
+  const h = decodeURIComponent(window.location.hash.slice(1));
+  return h.startsWith(prefix) ? h.slice(prefix.length) : null;
+}
+
+export function setHash(value) {
+  const url = `${window.location.pathname}${window.location.search}${value ? `#${value}` : ""}`;
+  try { window.history.replaceState(null, "", url); } catch { /* sandboxed: ignore */ }
+}
+
+export function CopyLink({ hash, label = "Copy link" }) {
+  const [state, setState] = useState("idle");
+  const url = `${window.location.origin}${window.location.pathname}#${hash}`;
+  const copy = async (e) => {
+    e.stopPropagation();
+    try { await navigator.clipboard.writeText(url); setState("done"); }
+    catch { setState("show"); }
+    setTimeout(() => setState("idle"), 2500);
+  };
+  return <span className="copy-link-wrap">
+    <button className="copy-link" onClick={copy}><Link2 size={13}/> {state === "done" ? "Copied" : label}</button>
+    {state === "show" && <input className="copy-link-text" readOnly value={url} onFocus={e => e.target.select()} autoFocus aria-label="Link to copy"/>}
+  </span>;
 }

@@ -169,3 +169,19 @@ def test_paper_and_its_repo_are_one_source():
     items = [item("arXiv", 3), item("GitHub", 2), item("arXiv", 1), item("arXiv", 1.5)]
     assert independent_sources(items, mirror) == {"arXiv"}
     assert independent_sources(items, v) == {"arXiv", "GitHub"}
+
+
+def test_open_data_csvs(session, tmp_path):
+    import csv
+    from app.opendata import export_csv
+    seed_two_weeks(session)
+    discover(session, NOW)
+    update_history(session, NOW)
+    import app.opendata as od
+    od.utcnow = lambda: NOW
+    counts = export_csv(session, tmp_path)
+    assert counts["trends.csv"] > 0 and counts["items.csv"] > 0 and counts["history.csv"] > 0
+    rows = list(csv.DictReader(open(tmp_path / "trends.csv", encoding="utf-8")))
+    assert {"slug", "momentum", "change_percent", "emerging"} <= set(rows[0])
+    disc = list(csv.DictReader(open(tmp_path / "discoveries.csv", encoding="utf-8")))
+    assert disc[0]["term"] == "Zephyr" and disc[0]["example_url"].startswith("https://")

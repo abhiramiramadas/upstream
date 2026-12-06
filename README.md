@@ -1,6 +1,10 @@
 # UPSTREAM
 
+[![Collect signals](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml/badge.svg)](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml) [![Live dashboard](https://img.shields.io/badge/live-dashboard-a78bfa)](https://abhiramiramadas.github.io/upstream/app/) [![Alerts feed](https://img.shields.io/badge/alerts-RSS-e6b66d)](https://abhiramiramadas.github.io/upstream/data/alerts.xml)
+
 **Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream/app/)** · [landing page](https://abhiramiramadas.github.io/upstream/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
+
+**The story:** [I built a trend radar that has to show its evidence](https://abhiramiramadas.github.io/upstream/essay/), on what real data broke and how it was fixed.
 
 [![UPSTREAM dashboard: trends, explanations with citations, compare, New on the radar and weekly reports](docs/media/tour.gif)](https://abhiramiramadas.github.io/upstream/app/)
 
@@ -87,6 +91,21 @@ Until the first successful collection the API serves illustrative sample data, c
 8. **Weekly reports** — `report.py` writes one report per ISO week (leaders, risers and fallers with 10+ mentions, emerging signals, discoveries, the best item from each source, and a summary written by the model when a key is set). Reports are updated through the week and kept as JSON in `docs/data/reports/`.
 
 The dashboard adds 30-day sparklines and a timeline per trend, a compare chart for up to three trends, a starred watchlist (kept in your browser), New on the radar, and the weekly reports.
+
+## Open data
+Everything the dashboard shows is published as static files, refreshed every 6 hours. Use them freely in a spreadsheet, notebook or your own app; no key, no rate limit beyond GitHub's.
+
+| File | What's in it |
+| --- | --- |
+| [`data/trends.csv`](https://abhiramiramadas.github.io/upstream/data/trends.csv) | One row per trend: momentum, mentions this week and last, growth, source types, emerging flag and reason |
+| [`data/history.csv`](https://abhiramiramadas.github.io/upstream/data/history.csv) | Mentions per trend per day (`day, trend, mentions`), up to 90 days |
+| [`data/discoveries.csv`](https://abhiramiramadas.github.io/upstream/data/discoveries.csv) | New on the radar: phrase and meaning-based finds, with an example link |
+| [`items.csv`](https://raw.githubusercontent.com/abhiramiramadas/upstream/upstream-data/items.csv) | Every item collected in the last 7 days: time, source, title, link, topic, how it was matched |
+| [`data/snapshot.json`](https://abhiramiramadas.github.io/upstream/data/snapshot.json) | Everything the dashboard loads: the API's responses for trends, details with evidence and explanations, discoveries, history |
+| [`data/reports/index.json`](https://abhiramiramadas.github.io/upstream/data/reports/index.json) | Weekly reports; each week at `data/reports/<year>-W<week>.json` |
+| [`data/alerts.xml`](https://abhiramiramadas.github.io/upstream/data/alerts.xml) | RSS feed of new emerging signals, radar stories and weekly reports |
+
+Quick start in Python: `pandas.read_csv("https://abhiramiramadas.github.io/upstream/data/history.csv")`. Item titles and links belong to their original sources and are shared as pointers to them.
 
 ## API
 | Method | Path | What it returns |

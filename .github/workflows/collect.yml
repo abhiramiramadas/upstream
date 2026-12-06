@@ -29,6 +29,7 @@ jobs:
       DATABASE_URL: sqlite:///./ci.db
       ARCHIVE: /tmp/upstream-items.json
       HISTORY: /tmp/upstream-history.json
+      ITEMS_CSV: /tmp/upstream-items.csv
       FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -72,8 +73,9 @@ jobs:
           git rm -rfq .
           cp "$ARCHIVE" items.json
           cp "$HISTORY" history.json
+          cp "$ITEMS_CSV" items.csv
           printf 'Rolling item archive and daily topic history for UPSTREAM, written by\n.github/workflows/collect.yml. Replaced on every run; not meant to be edited.\n' > README.md
-          git add items.json history.json README.md
+          git add items.json history.json items.csv README.md
           git commit -qm "Rolling archive"
           git push -f origin HEAD:upstream-data
       - name: Commit snapshot

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArrowUpRight, Bell, Star, BookOpen, CircleHelp, Database, FileText, GitCompare, Github, Layers3, Newspaper, Radar, Radio, RefreshCw, Rss, Search, Sparkles, TrendingUp, Zap } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { demoActivity, demoSources, demoTrends } from "./data";
-import { AlertsPanel, Compare, Discoveries, FollowButton, Reports, Sparkline, Timeline, useFollowing, useSinceLastVisit } from "./features";
+const ActivityChart = lazy(() => import("./charts").then(m => ({ default: m.ActivityChart })));
+import { AlertsPanel, ChartLoading, Compare, CopyLink, Discoveries, FollowButton, Reports, Sparkline, Timeline, hashValue, setHash, useFollowing, useSinceLastVisit } from "./features";
 
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 // Only look for a backend when the page itself is local (or an API URL was configured at build time).
@@ -118,6 +118,25 @@ function App() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Shareable links: #trend-<slug> opens that trend, #report-<week> scrolls to that report.
+  const [initialWeek] = useState(() => hashValue("report-"));
+  useEffect(() => {
+    if (mode === "connecting") return;
+    const openFromHash = () => {
+      const slug = hashValue("trend-");
+      if (slug) { const t = trends.find(x => x.slug === slug); if (t) setSelected(t); }
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [mode, trends]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (selected?.slug) { setHash(`trend-${selected.slug}`); wasOpen.current = true; }
+    else if (wasOpen.current) { wasOpen.current = false; if (hashValue("trend-")) setHash(""); }   // only after a close, never on first load
+  }, [selected]);
+
   useEffect(() => {
     if (!selected) return;
     const onKey = (e) => { if (e.key === "Escape") setSelected(null); };
@@ -168,6 +187,9 @@ function App() {
   const timelineDays = history?.days?.slice(-30);
   const dataTime = mode === "snapshot" ? snapshot?.generated_at : stats?.last_collected_at;
   const { alerts, lastSeenAt, markSeen } = useSinceLastVisit({ trends, discoveries, dataTime, following, enabled: live });
+  // Updates run every 6 hours; past 12 (two missed runs) the page says so instead of quietly showing old data.
+  const ageHours = dataTime ? (Date.now() - new Date(dataTime).getTime()) / 3600000 : 0;
+  const stale = mode === "snapshot" && ageHours > 12;
   const feedUrl = mode === "snapshot" ? new URL(`${SNAP_DIR}/alerts.xml`, window.location.href).href : null;
 
   const pill = { connecting: "Connecting", offline: "Offline · sample data", snapshot: `Snapshot · ${ago(snapshot?.generated_at)}`, demo: "Connected · demo data", live: "Live data" }[mode];
@@ -222,6 +244,8 @@ function App() {
 
         <div className={`notice ${live ? "notice-live" : ""}`}><div className="notice-icon"><Sparkles size={17}/></div><div><strong>{notice[0]}</strong><span>{notice[1]}</span></div><span className="demo-tag">{live ? "LIVE" : "PREVIEW"}</span></div>
 
+        {stale && <div className="notice notice-stale" role="status"><div className="notice-icon"><RefreshCw size={17}/></div><div><strong>This data is {Math.round(ageHours)} hours old.</strong><span>Updates normally run every 6 hours; GitHub sometimes delays or skips scheduled runs. The numbers below are from {new Date(dataTime).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.</span></div></div>}
+
         <AlertsPanel alerts={alerts} lastSeenAt={lastSeenAt} onSeen={markSeen} onOpenTrend={setSelected} feedUrl={feedUrl}/>
 
         {lastRun && <div className={`run-result ${lastRun.error ? "bad" : ""}`}>
@@ -270,7 +294,7 @@ function App() {
           <section className="panel chart-panel">
             <div className="panel-header"><div><h3>Signal activity</h3><p>Items published per day, last 7 days</p></div><span className="chart-icon"><Activity size={17}/></span></div>
             <div className="chart-total"><strong>{totalSignals.toLocaleString()}</strong><span>{live ? "signals" : "sample signals"}</span></div>
-            <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={activity} margin={{top:12,right:5,left:-22,bottom:0}}><defs><linearGradient id="signalFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.28}/><stop offset="100%" stopColor="#a78bfa" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#252b3a" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:11}}/><YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{fill:"#777f91",fontSize:10}}/><Tooltip contentStyle={{background:"#151b2a",border:"1px solid #30384a",borderRadius:9,color:"#fff"}}/><Area type="monotone" dataKey="signals" stroke="#a78bfa" strokeWidth={2.5} fill="url(#signalFill)"/></AreaChart></ResponsiveContainer></div>
+            <div className="chart-wrap"><Suspense fallback={<ChartLoading height="100%"/>}><ActivityChart data={activity}/></Suspense></div>
             <div className="chart-caption"><span><i/> Collected signals</span><span>{live ? "Live series" : "Sample series"}</span></div>
           </section>
         </div>
@@ -282,7 +306,7 @@ function App() {
         {live ? <Discoveries items={discoveries}/> : <div className="panel empty-panel section-gap">Discoveries are found in live data.</div>}
 
         <div className="section-heading" id="reports"><div><div className="eyebrow">WEEKLY</div><h2>Weekly reports</h2><p>One per week: what led, what moved, what's new, and the best of each source.</p></div></div>
-        {live ? <Reports index={reportIndex} loadReport={loadReport}/> : <div className="panel empty-panel section-gap">Weekly reports are written from live data.</div>}
+        {live ? <Reports index={reportIndex} loadReport={loadReport} initialWeek={initialWeek}/> : <div className="panel empty-panel section-gap">Weekly reports are written from live data.</div>}
 
         <div className="section-heading source-heading" id="sources"><div><div className="eyebrow">EVIDENCE</div><h2>Recent discoveries</h2><p>The latest posts, papers and repos behind the trends.</p></div></div>
         <section className="panel sources-panel">
@@ -293,7 +317,7 @@ function App() {
           </a>)}
           {sources.length === 0 && <div className="empty">No items yet.</div>}
         </section>
-        <footer>UPSTREAM <span>·</span> Built to find signal in the noise.{feedUrl && <> <span>·</span> <a className="footer-feed" href={feedUrl} target="_blank" rel="noreferrer">Alerts feed (RSS)</a></>} <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
+        <footer>UPSTREAM <span>·</span> Built to find signal in the noise.{feedUrl && <> <span>·</span> <a className="footer-feed" href={feedUrl} target="_blank" rel="noreferrer">Alerts feed (RSS)</a> <span>·</span> <a className="footer-feed" href="https://github.com/abhiramiramadas/upstream#open-data" target="_blank" rel="noreferrer">Download the data (CSV)</a></>} <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
       </section>
     </main>
 
@@ -301,7 +325,7 @@ function App() {
       <button className="modal-close" aria-label="Close" onClick={()=>setSelected(null)}>×</button>
       <div className="eyebrow">{selected.is_emerging ? "EMERGING SIGNAL" : "TREND INTELLIGENCE"}</div>
       <h2>{selected.name}</h2>
-      <p className="modal-category">{selected.category}{live && <FollowButton slug={selected.slug} following={following} onToggle={toggleFollow} label/>}</p>
+      <p className="modal-category">{selected.category}{live && <FollowButton slug={selected.slug} following={following} onToggle={toggleFollow} label/>}{live && selected.slug && <CopyLink hash={`trend-${selected.slug}`}/>}</p>
       <p>{selected.summary}</p>
       {selected.is_emerging && <div className="notice modal-notice"><Zap size={17}/><span>Flagged because: {selected.signal_reason}.</span></div>}
       {live && detail?.explanation && <div className="explain-box">
