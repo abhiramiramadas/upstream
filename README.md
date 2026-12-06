@@ -1,8 +1,8 @@
 # UPSTREAM
 
-[![Collect signals](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml/badge.svg)](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml) [![Live dashboard](https://img.shields.io/badge/live-dashboard-a78bfa)](https://abhiramiramadas.github.io/upstream/app/) [![Alerts feed](https://img.shields.io/badge/alerts-RSS-e6b66d)](https://abhiramiramadas.github.io/upstream/data/alerts.xml)
+[![Collect signals](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml/badge.svg)](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml) [![Live dashboard](https://img.shields.io/badge/live-dashboard-a78bfa)](https://abhiramiramadas.github.io/upstream/app/) [![Alerts feed](https://img.shields.io/badge/alerts-RSS-e6b66d)](https://abhiramiramadas.github.io/upstream/data/alerts.xml) [![Vercel](https://img.shields.io/badge/mirror-Vercel-black?logo=vercel)](https://upstream-six-wine.vercel.app/app/)
 
-**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream/app/)** · [landing page](https://abhiramiramadas.github.io/upstream/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream/data/alerts.xml). Data refreshes every 6 hours. The setup below is only for running your own copy.
+**Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream/app/)** · [landing page](https://abhiramiramadas.github.io/upstream/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream/data/alerts.xml) · mirror on [Vercel](https://upstream-six-wine.vercel.app/app/). Data refreshes every 6 hours. The setup below is only for running your own copy.
 
 **The story:** [I built a trend radar that has to show its evidence](https://abhiramiramadas.github.io/upstream/essay/), on what real data broke and how it was fixed.
 
@@ -63,7 +63,7 @@ Open the URL printed by Vite:
 
 ## Live site
 - Landing page: https://abhiramiramadas.github.io/upstream/
-- Dashboard: https://abhiramiramadas.github.io/upstream/app/
+- Dashboard: https://abhiramiramadas.github.io/upstream/app/ (mirror: https://upstream-six-wine.vercel.app/app/)
 
 The dashboard on GitHub Pages shows **real data** with no server: `.github/workflows/collect.yml` runs every 6 hours, restores the rolling item archive (kept on the `upstream-data` branch as a single commit that is replaced each run, so it never grows the repo's history), collects, scores, explains, and commits `docs/data/snapshot.json`. When the API isn't reachable the dashboard reads that snapshot. Run it on demand from the repo's **Actions → Collect signals → Run workflow**.
 
