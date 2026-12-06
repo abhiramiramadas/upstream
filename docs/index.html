@@ -95,7 +95,7 @@ p{margin:0}a{color:inherit}
   <div class="wrap">
     <div class="kicker">Technology trend intelligence</div>
     <h1>See what's coming <span>before it arrives.</span></h1>
-    <p class="lede">UPSTREAM watches where new ideas first surface — Hacker News threads, GitHub repos, arXiv papers, RSS — and shows you which topics are gathering momentum, with the evidence behind every call.</p>
+    <p class="lede">UPSTREAM watches where new ideas first surface — Hacker News threads, GitHub repos, arXiv papers, Hugging Face models, RSS — and shows you which topics are gathering momentum, with the evidence behind every call.</p>
     <div class="cta">
       <a class="btn primary demo-link" href="app/">Open the live dashboard <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       <a class="btn ghost" href="data/alerts.xml">Get alerts (RSS)</a>
@@ -277,7 +277,7 @@ npm run dev
   const tag = (live) => live ? '<span class="tag live"><i></i>Running</span>' : '<span class="tag next"><i></i>Next milestone</span>';
 
   const steps = [
-    ['collect','Collect','Hacker News, RSS, arXiv and GitHub, with timeouts, deduplication by URL and a spam filter for star-farmed repos.',true],
+    ['collect','Collect','Hacker News, RSS, arXiv, GitHub and Hugging Face, with timeouts, deduplication by URL and a spam filter for star-farmed repos.',true],
     ['extract','Match','Map every item to topics, so “AI agents” and “agentic workflows” land in the same place.',true],
     ['score','Score','Momentum from this week against last: volume, growth and spread across sources, on a 0–100 scale.',true],
     ['explain','Explain','Short explanations of why a topic is moving, every sentence citing the posts and papers behind it.',true]
@@ -332,7 +332,7 @@ npm run dev
 
   const road = [
     ['done','Dashboard, API and sample data','React dashboard, FastAPI endpoints for health, trends and sources, SQLite persistence with automatic seeding.'],
-    ['done','Live sources','Hacker News, RSS, arXiv and GitHub collectors with deduplication and per-source error reporting.'],
+    ['done','Live sources','Hacker News, RSS, arXiv, GitHub and Hugging Face collectors with deduplication and per-source error reporting.'],
     ['done','Measured momentum and Emerging Signals','Scores from real mentions over time, replacing demo values, and flags for small topics that are accelerating.'],
     ['done','Explanations with citations','Model-written explanations (Claude or Gemini) that cite the collected evidence; invalid citations are stripped.'],
     ['done','Always-on collection','A scheduled GitHub Action collects every 6 hours and publishes a snapshot, so the hosted dashboard shows real data.'],

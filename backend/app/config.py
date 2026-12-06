@@ -27,7 +27,7 @@ def arxiv_categories() -> list[str]:
 
 
 def enabled_sources() -> list[str]:
-    return _list("COLLECT_SOURCES", ["hackernews", "rss", "arxiv", "github"])
+    return _list("COLLECT_SOURCES", ["hackernews", "rss", "arxiv", "github", "huggingface"])
 
 
 def github_token() -> str | None:

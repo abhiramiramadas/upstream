@@ -81,3 +81,19 @@ GITHUB_PAGE = {
          "owner": {"login": "bot456"}, "topics": [], "language": "Rust"},
     ]
 }
+
+
+HF_PAPERS = [
+    {"paper": {"id": "2612.01234", "title": "Agents that plan with world models", "summary": "We study agents.",
+               "upvotes": 42, "authors": [{"name": "A. Researcher"}], "ai_keywords": ["world models", "planning"]},
+     "publishedAt": "2026-12-04T10:00:00.000Z", "numComments": 3},
+    {"paper": {"id": "not-an-arxiv-id", "title": "Skipped"}},
+    {"paper": {"id": "2612.05555", "title": ""}},
+]
+
+HF_MODELS = [
+    {"id": "acme/tiny-reasoner-7b", "likes": 310, "pipeline_tag": "text-generation", "createdAt": "2026-12-01T09:00:00.000Z",
+     "tags": ["transformers", "safetensors", "reasoning", "license:apache-2.0", "region:us", "en"]},
+    {"id": "old/classic-bert", "likes": 9000, "pipeline_tag": "fill-mask", "createdAt": "2019-01-01T00:00:00.000Z", "tags": []},
+    {"id": "broken/no-date", "likes": 5},
+]

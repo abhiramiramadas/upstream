@@ -59,12 +59,12 @@ def test_api_demo_then_live(engine, client, monkeypatch):
         return run_collection(session, names, now=NOW, client=client)
     monkeypatch.setattr(main_module, "run_collection", fake_run)
     runs = api.post("/api/collect").json()
-    assert {r["source"] for r in runs} == {"hackernews", "rss", "arxiv", "github"}
+    assert {r["source"] for r in runs} == {"hackernews", "rss", "arxiv", "github", "huggingface"}
     assert api.post("/api/collect?sources=myspace").status_code == 400
 
     stats = api.get("/api/stats").json()
-    assert stats["data_mode"] == "live" and stats["signals_collected"] >= 9 and stats["data_sources"] == 4
-    assert stats["source_names"] == ["GitHub", "Hacker News", "RSS", "arXiv"]
+    assert stats["data_mode"] == "live" and stats["signals_collected"] >= 9 and stats["data_sources"] == 5
+    assert stats["source_names"] == ["GitHub", "Hacker News", "Hugging Face", "RSS", "arXiv"]
     trends = api.get("/api/trends").json()
     assert trends and all(t["mentions"] or t["previous_mentions"] for t in trends)
     signals = api.get("/api/signals").json()
@@ -72,7 +72,7 @@ def test_api_demo_then_live(engine, client, monkeypatch):
     detail = api.get(f"/api/trends/{signals[0]['id']}").json()
     assert detail["evidence"] and detail["updated_at"].endswith("Z")
     assert len(api.get("/api/activity?days=7").json()) == 7
-    assert api.get("/api/runs").json()[0]["source"] == "github"
+    assert api.get("/api/runs").json()[0]["source"] == "huggingface"
     main_module.app.dependency_overrides.clear()
 
 

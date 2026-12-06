@@ -45,7 +45,7 @@ _TOKEN = re.compile(r"[a-z0-9][a-z0-9+#.\-]*[a-z0-9+#]|[a-z]")
 
 def headline(item: SourceItem) -> str:
     title = item.title
-    if item.source == "GitHub" and " — " in title:
+    if item.source in ("GitHub", "Hugging Face") and " — " in title:
         title = title.split(" — ", 1)[1]        # the description, not owner/repo
     return title.lower()
 
@@ -78,7 +78,7 @@ def looks_like_name(term: str, hits: list[SourceItem]) -> bool:
     for item in hits:
         if item.source not in ("Hacker News", "GitHub"):
             continue
-        title = item.title.split(" — ", 1)[1] if item.source == "GitHub" and " — " in item.title else item.title
+        title = item.title.split(" — ", 1)[1] if item.source in ("GitHub", "Hugging Face") and " — " in item.title else item.title
         for m in pattern.finditer(title):
             word = m.group(0)
             if word.isupper() and len(word) >= 2:
@@ -101,7 +101,7 @@ def display_form(term: str, hits: list[SourceItem]) -> str:
     for item in hits:
         if item.source == "arXiv":
             continue
-        title = item.title.split(" — ", 1)[1] if item.source == "GitHub" and " — " in item.title else item.title
+        title = item.title.split(" — ", 1)[1] if item.source in ("GitHub", "Hugging Face") and " — " in item.title else item.title
         for m in pattern.finditer(title):
             counts[re.sub(r"\s+", " ", m.group(0))] += 0.3 if _TITLE_START.search(title[:m.start()]) else 1.0
     return max(counts, key=lambda k: (counts[k], k != k.lower())) if counts else term

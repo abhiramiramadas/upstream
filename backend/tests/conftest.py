@@ -36,6 +36,12 @@ def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, content=fixtures.ARXIV_FEED)
     if host == "api.github.com":
         return _github(request)
+    if host == "huggingface.co":
+        if request.url.path == "/api/daily_papers":
+            if request.url.params["date"] == fixtures.NOW.date().isoformat():
+                return httpx.Response(200, json=fixtures.HF_PAPERS)
+            return httpx.Response(404)
+        return httpx.Response(200, json=fixtures.HF_MODELS)
     if host == "feeds.example":
         return httpx.Response(200, content=fixtures.RSS_FEED)
     if host == "down.example":

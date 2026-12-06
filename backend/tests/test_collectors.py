@@ -1,6 +1,6 @@
 from datetime import timedelta
 import httpx
-from app.collectors import arxiv, github, hackernews, rss
+from app.collectors import arxiv, github, hackernews, huggingface, rss
 from app.collectors.base import canonicalize_url
 from .fixtures import NOW
 
@@ -71,3 +71,34 @@ def test_github_samples_each_week():
     with httpx.Client(transport=httpx.MockTransport(handler)) as c:
         github.collect(c, SINCE, until=NOW)
     assert queries[0].startswith("created:2026-11-29..2026-12-05") and queries[1].startswith("created:2026-11-22..2026-11-28")
+
+
+def test_huggingface_papers_use_arxiv_ids_and_models_must_be_new(client):
+    items = huggingface.collect(client, SINCE, until=NOW)
+    paper, model = items
+    assert paper.external_id == "arxiv:2612.01234"                 # same id as the arXiv collector: no double count
+    assert paper.url == "https://arxiv.org/abs/2612.01234"
+    assert paper.engagement == 45 and "world models" in paper.extra_text
+    assert model.external_id == "hf-model:acme/tiny-reasoner-7b"   # the 2019 model and the undated one are dropped
+    assert model.title == "acme/tiny-reasoner-7b — text generation"
+    assert model.extra_text == "reasoning" and model.engagement == 310
+
+
+def test_huggingface_paper_merges_into_existing_arxiv_item(session):
+    from app.pipeline import store_items, ensure_topics
+    from app.collectors.base import RawItem
+    from .fixtures import NOW as now
+    trends = ensure_topics(session)
+    a = RawItem("arxiv:2612.01234", "Agents that plan", "https://arxiv.org/abs/2612.01234", "arXiv", now)
+    h = huggingface.parse_paper(fixtures_hf()[0], now.date())
+    assert store_items(session, [a], trends) == 1
+    assert store_items(session, [h], trends) == 0
+    from sqlmodel import select
+    from app.models import SourceItem
+    (item,) = session.exec(select(SourceItem)).all()
+    assert item.source == "arXiv" and item.engagement == 45
+
+
+def fixtures_hf():
+    from .fixtures import HF_PAPERS
+    return HF_PAPERS
