@@ -1,11 +1,10 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,post-quantum cryptography,phrase,39,3,GitHub; Hacker News; RSS; arXiv,post-quantum; joint statement,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
-2,Buffett,phrase,19,0,GitHub; Hacker News; RSS,warren,Warren Buffett has died,https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html
-3,NSA,phrase,19,0,Hacker News; RSS,,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
-4,Bitcoin,phrase,18,0,Hacker News; arXiv,,I pen plotted secp256k1 (Bitcoin's elliptic curve),https://harmonique.one/posts/i-pen-plotted-secp256k1-bitcoin-s-elliptic-curve
-5,Laravel,phrase,12,0,GitHub; Hacker News,,Laravel for COBOL,https://github.com/pihedy/laravel-cobol
-6,Senate,phrase,7,0,Hacker News; RSS,,Jensen Huang’s defiant approach during appearance before Senate committee,https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031
-7,CEO Jensen,phrase,7,1,Hacker News; RSS,,Read Nvidia CEO Jensen Huang Opening Statement,https://thehill.com/homenews/house/6250733-nvidia-ceo-jensen-huang-opening-statement-read-here/
-8,BTC,phrase,6,0,GitHub; Hacker News,,"Oiltheexemplify/ai-crypto-signals — AI crypto signal bot for Windows. Real time entries, take profit and stop loss for BTC, ETH and top altcoins. Works as a desktop app or Telegram bot.",https://github.com/Oiltheexemplify/ai-crypto-signals
+1,post-quantum cryptography,phrase,40,4,GitHub; Hacker News; RSS; arXiv,post-quantum; joint statement,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+2,NSA,phrase,20,0,Hacker News; RSS,,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+3,Buffett,phrase,19,0,GitHub; Hacker News; RSS,warren,Warren Buffett has died,https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html
+4,Laravel,phrase,12,0,GitHub; Hacker News,,Laravel for COBOL,https://github.com/pihedy/laravel-cobol
+5,Senate,phrase,9,0,Hacker News; RSS,,Jensen Huang’s defiant approach during appearance before Senate committee,https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031
+6,CEO Jensen,phrase,7,1,Hacker News; RSS,,Read Nvidia CEO Jensen Huang Opening Statement,https://thehill.com/homenews/house/6250733-nvidia-ceo-jensen-huang-opening-statement-read-here/
+7,BTC,phrase,6,0,GitHub; Hacker News,,zhiran233/bitcoin-quantum-resilience — Post-quantum BTC transaction authorization using P2MR and ML-DSA-65,https://github.com/zhiran233/bitcoin-quantum-resilience
+8,NIST,phrase,6,0,Hacker News; arXiv,,"NSA, NIST, and post-quantum cryptography (2022)",https://blog.cr.yp.to/20220805-nsa.html
 9,language,meaning,12,4,Hacker News; arXiv,,Multi-large language model systems exhibit robust semantic collapse,https://www.nature.com/articles/s42256-026-01345-2?error=cookies_not_supported&code=f3e262ef-4ad0-4a41-95b6-fccfdd7ca6ee
-10,tabular foundation,meaning,7,2,Hacker News; arXiv,,Lattice: From Tabular Foundation Models to General-Purpose Predictive Systems,https://arxiv.org/abs/2612.02229
