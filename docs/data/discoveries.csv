@@ -1,15 +1,14 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,NSA,phrase,24,0,Hacker News; RSS,,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+1,NSA,phrase,25,0,Hacker News; RSS,,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
 2,Buffett,phrase,19,0,GitHub; Hacker News; RSS,warren,Warren Buffett has died,https://www.cnbc.com/2026/12/01/warren-buffett-dies-at-age-96.html
-3,Bitcoin,phrase,21,3,GitHub; Hacker News; RSS,,I pen plotted secp256k1 (Bitcoin's elliptic curve),https://harmonique.one/posts/i-pen-plotted-secp256k1-bitcoin-s-elliptic-curve
-4,YouTube,phrase,13,1,GitHub; Hacker News; RSS,,Brazil Sends Google the Bill for YouTube's Fake AI Doctors,https://latinamericanpost.com/business-and-finance/brazil-sends-google-the-bill-for-youtubes-fake-ai-doctors/
-5,post-quantum cryptography,phrase,18,5,GitHub; Hacker News; RSS; arXiv,joint statement,NSA advises immediate transition to post-quantum cryptography,https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
-6,Laravel,phrase,11,1,GitHub; Hacker News,,Laravel for COBOL,https://github.com/pihedy/laravel-cobol
-7,Senate,phrase,10,0,Hacker News; RSS,,Jensen Huang’s defiant approach during appearance before Senate committee,https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031
-8,Silicon Valley,phrase,9,1,Hacker News; RSS,valley,"Jensen Huang Says Quiet Part Out Loud: In Silicon Valley, Laws Are Optional",https://www.techpolicy.press/jensen-huang-says-quiet-part-out-loud-in-silicon-valley-laws-are-optional/
-9,Everyone,phrase,7,0,Hacker News; RSS,,Rex is now available to everyone,https://www.superlogical.com/updates/rex-available-to-everyone
-10,CEO Jensen,phrase,7,1,Hacker News; RSS,,Read Nvidia CEO Jensen Huang Opening Statement,https://thehill.com/homenews/house/6250733-nvidia-ceo-jensen-huang-opening-statement-read-here/
-11,Depression,phrase,6,0,Hacker News; arXiv,,I Have Post-Quantum Depression,https://blog.miguelgrinberg.com/post/i-have-post-quantum-depression
-12,NIST,phrase,6,0,Hacker News; arXiv,,"NSA, NIST, and post-quantum cryptography (2022)",https://blog.cr.yp.to/20220805-nsa.html
-13,speech recognition,meaning,6,2,Hacker News; RSS; arXiv,,MAI Transcribe 2.5: The new frontier of speech recognition,https://microsoft.ai/news/mai-transcribe-2-5/
-14,dynamic,meaning,6,2,Hacker News; arXiv,,From residual long short-term memory networks to continuous-time dynamics with memory,https://arxiv.org/abs/2612.07321
+3,Bitcoin,phrase,21,2,GitHub; Hacker News; RSS,,I pen plotted secp256k1 (Bitcoin's elliptic curve),https://harmonique.one/posts/i-pen-plotted-secp256k1-bitcoin-s-elliptic-curve
+4,huang s,phrase,25,5,Hacker News; RSS,senate,Jensen Huang’s defiant approach during appearance before Senate committee,https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031
+5,YouTube,phrase,13,1,GitHub; Hacker News; RSS,,Brazil Sends Google the Bill for YouTube's Fake AI Doctors,https://latinamericanpost.com/business-and-finance/brazil-sends-google-the-bill-for-youtubes-fake-ai-doctors/
+6,Blender,phrase,9,1,GitHub; Hacker News,,"wrong-nebula/forma — A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",https://github.com/wrong-nebula/forma
+7,Silicon Valley,phrase,8,1,Hacker News; RSS,,"Jensen Huang Says Quiet Part Out Loud: In Silicon Valley, Laws Are Optional",https://www.techpolicy.press/jensen-huang-says-quiet-part-out-loud-in-silicon-valley-laws-are-optional/
+8,BTC,phrase,7,0,GitHub; Hacker News,,zhiran233/bitcoin-quantum-resilience — Post-quantum BTC transaction authorization using P2MR and ML-DSA-65,https://github.com/zhiran233/bitcoin-quantum-resilience
+9,Reddit,phrase,7,0,Hacker News; RSS; arXiv,,"Forms at U.S. banks sending hashed data, including SSNs, to X or Reddit",https://www.melurna.com/research/psa-online-forms-can-collect-your-data-even-if-you-never-hit-submit/
+10,Joint statement,phrase,7,1,Hacker News; RSS,,Joint statement from Anthropic and OpenAI on recent advances in cryptography,https://www.anthropic.com/news/joint-statement-cryptography
+11,NIST,phrase,6,0,Hacker News; arXiv,,"NSA, NIST, and post-quantum cryptography (2022)",https://blog.cr.yp.to/20220805-nsa.html
+12,OCR,phrase,6,0,GitHub; Hacker News; arXiv,,"veristack-ai/id-document-verification-api-python — ID document verification API examples for Python: OCR, MRZ and barcode reading, document liveness and CSV batch export.",https://github.com/veristack-ai/id-document-verification-api-python
+13,speech recognition,meaning,6,2,Hacker News; Hugging Face; RSS; arXiv,,MAI Transcribe 2.5: The new frontier of speech recognition,https://microsoft.ai/news/mai-transcribe-2-5/
