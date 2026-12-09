@@ -1,6 +1,6 @@
 # UPSTREAM
 
-[![Collect signals](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml/badge.svg)](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml) [![Live dashboard](https://img.shields.io/badge/live-dashboard-a78bfa)](https://abhiramiramadas.github.io/upstream/app/) [![Alerts feed](https://img.shields.io/badge/alerts-RSS-e6b66d)](https://abhiramiramadas.github.io/upstream/data/alerts.xml) [![Vercel](https://img.shields.io/badge/mirror-Vercel-black?logo=vercel)](https://upstream-six-wine.vercel.app/app/)
+[![Tests](https://github.com/abhiramiramadas/upstream/actions/workflows/tests.yml/badge.svg)](https://github.com/abhiramiramadas/upstream/actions/workflows/tests.yml) [![Collect signals](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml/badge.svg)](https://github.com/abhiramiramadas/upstream/actions/workflows/collect.yml) [![Live dashboard](https://img.shields.io/badge/live-dashboard-a78bfa)](https://abhiramiramadas.github.io/upstream/app/) [![Alerts feed](https://img.shields.io/badge/alerts-RSS-e6b66d)](https://abhiramiramadas.github.io/upstream/data/alerts.xml) [![Vercel](https://img.shields.io/badge/mirror-Vercel-black?logo=vercel)](https://upstream-six-wine.vercel.app/app/)
 
 **Use it now, nothing to install:** **[open the live dashboard](https://abhiramiramadas.github.io/upstream/app/)** · [landing page](https://abhiramiramadas.github.io/upstream/) · [alerts feed (RSS)](https://abhiramiramadas.github.io/upstream/data/alerts.xml) · mirror on [Vercel](https://upstream-six-wine.vercel.app/app/). Data refreshes every 6 hours. The setup below is only for running your own copy.
 
@@ -77,6 +77,32 @@ npm run build:pages
 ```
 
 ## How it works
+
+```mermaid
+flowchart LR
+  subgraph Sources
+    HN[Hacker News]
+    RSS[RSS feeds]
+    AX[arXiv]
+    GH[GitHub]
+    HF[Hugging Face]
+  end
+  Sources --> C[Collect<br/>normalise + dedupe]
+  C --> DB[(SQLite<br/>21-day archive)]
+  DB --> M[Match<br/>keywords + meaning]
+  M --> S[Score<br/>momentum, growth, spread]
+  S --> E[Emerging signals]
+  S --> X[Explain<br/>cited evidence]
+  DB --> D[New on the radar<br/>discover + semantic]
+  S --> H[(History<br/>400 days)]
+  E & X & D & H --> R[Weekly reports]
+  E & X & D & H & R --> P[snapshot.json, CSV, RSS]
+  P --> UI[Dashboard<br/>GitHub Pages + Vercel]
+  DB -.-> API[FastAPI] -.-> UI
+```
+
+A GitHub Actions job runs this every 6 hours and commits the results to `docs/data/`, so the hosted dashboard needs no server. Locally, the FastAPI backend serves the same data live.
+
 1. **Collect** — `backend/app/collectors/` has one module per source. Hacker News is queried a day at a time (its API returns at most 1,000 hits per query), arXiv is paged back across the whole window with the 3-second pause arXiv asks for, and GitHub is sampled equally from each week so older repos with more time to gather stars don't skew the comparison. Each returns normalised items; the pipeline stores them, deduplicating by external id and canonical URL (tracking parameters stripped). A failing source is recorded in `/api/runs` and never stops the others. The GitHub collector drops star-farmed spam repos (bot stars with zero forks, or "<paid app> for Windows 10/11" descriptions). Hugging Face adds two free feeds: Daily Papers (community-upvoted research, filed under its arXiv id so a paper the arXiv collector already has is merged, not counted twice, and gains its upvotes) and trending models created inside the window.
 2. **Match** — `topics.py` maps each item to topics from a curated keyword list (word-boundary, case-aware for acronyms like RAG and MCP). A hit in the headline or tags counts; body text (abstracts, post text) needs two or more hits, so a paper that merely uses Qwen as a baseline isn't filed under open-weight models. GitHub language fields and language-only repo tags are ignored. Links are recomputed from stored text on every run, so editing `TOPICS` re-files history too. Items no phrase matched can still be filed **by meaning** (`meaning.py`): an item joins a topic when 6 of its 10 nearest keyword-matched neighbours in embedding space carry that topic and are close (similarity 0.80+). Every run checks the rule against keyword-labelled items with their labels hidden, and skips meaning matches if agreement is below 85%. Such items are tagged "matched by meaning" in the evidence.
 3. **Score** — `scoring.py` compares the last 7 days with the 7 before. Momentum (0–100) blends volume (45%), growth (35%) and spread across source types (20%), so a big but flat topic can't top the board on size alone. Volume is each source's *share* of items mentioning the topic, summed, so arXiv's ~600 papers a day don't outvote Hacker News. Growth on small counts is shrunk toward neutral (4 vs 1 is noise; 400 vs 100 isn't). Growth only compares time each source actually covers: a source with no history for the previous week is left out of growth (partial coverage is scaled to a full week), so a fresh database can't make everything look like it's exploding.
@@ -133,7 +159,7 @@ cd backend
 pip install -r requirements-dev.txt
 pytest
 ```
-The tests use recorded-shape fixtures for every source, so they run offline.
+The 54 tests use recorded-shape fixtures for every source, so they run offline. They cover collectors, deduplication, topic matching, momentum scoring, meaning matches, history, discovery, reports, explanations and the API, and run on every push to `backend/` ([Tests workflow](.github/workflows/tests.yml)).
 
 ## Roadmap
 1. ~~Connect live sources: Hacker News, GitHub, arXiv and RSS.~~ Done
