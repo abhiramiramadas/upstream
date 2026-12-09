@@ -171,5 +171,13 @@ The 54 tests use recorded-shape fixtures for every source, so they run offline. 
 7. ~~Alerts~~ Done: since-your-last-visit changes in the dashboard, and an RSS feed (`docs/data/alerts.json` → `alerts.xml`)
 8. ~~Topic matching by meaning~~ Done, with a self-check that switches it off if it disagrees with the keywords
 
-## Important
-Scores measure attention in the sources collected (Hacker News, the configured RSS feeds, arXiv, new GitHub repos and Hugging Face papers and models), not the whole internet. Topic matching uses a keyword list, so it can miss or misfile items. If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.
+## Limitations and trade-offs
+- **It measures attention, not importance.** Scores count activity in the sources collected (Hacker News, the configured RSS feeds, arXiv, new GitHub repos, Hugging Face papers and models), not the whole internet. A topic that is huge on X, Reddit or in Chinese-language communities but quiet here will look small.
+- **Topics are a hand-curated keyword list.** That is precise and explainable, but it misses new names until someone adds them. *New on the radar* and *Found by meaning* exist to surface those candidates; they don't add topics on their own.
+- **Meaning matches are deliberately conservative.** An item needs 6 of its 10 nearest neighbours to agree at 0.80+ similarity, and the whole feature switches off for a run if it disagrees with the keywords more than 15% of the time. It files fewer items than it could, in exchange for rarely filing one wrong.
+- **One week vs the week before is a short, noisy window.** Small topics swing a lot, which is why growth on small counts is shrunk toward neutral and emerging signals need several sources. The trade-off is that a genuinely new topic takes a few days to be flagged.
+- **The hosted dashboard is a static snapshot.** It is up to 6 hours old, which keeps hosting free and the site fast, but there is no live API online. Running the backend locally gives live data.
+- **SQLite and a 21-day item archive.** These are simple, free and fine for one collector; they wouldn't suit many writers or years of raw items. Daily counts are kept for 400 days in `history.py` instead.
+- **Model-written explanations depend on a free API quota.** Uncited sentences are rejected, but a model can still summarise evidence badly. Without a key, a plain evidence summary is shown, labelled as such.
+- **Nearest-neighbour search.** Exact search (one matrix multiply) is faster than the from-scratch HNSW index at today's size when queries are batched, so HNSW only takes over past a size threshold. See [the benchmark](benchmarks/hnsw.md).
+- If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.
