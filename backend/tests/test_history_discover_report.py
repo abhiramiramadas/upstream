@@ -1,3 +1,4 @@
+import pytest
 import json
 from datetime import timedelta
 from sqlmodel import Session, select
@@ -159,7 +160,7 @@ def test_semantic_skipped_without_model(session, monkeypatch):
 
 
 def test_paper_and_its_repo_are_one_source():
-    import numpy as np
+    np = pytest.importorskip("numpy")
     from app.semantic import independent_sources
     def item(src, days):
         return SourceItem(external_id=f"{src}{days}", canonical_url=f"u{src}{days}", title="t", source=src, url="u",

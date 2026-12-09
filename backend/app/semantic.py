@@ -53,7 +53,6 @@ _model_embedder: list = []   # created once per process
 def embed_items(items: list[SourceItem], embed: Embedder | None = None):
     """Unit-length embeddings of item headlines, cached by text within this process.
     Returns None when no embedding model is available."""
-    import numpy as np
     if embed is None:
         if not _model_embedder:
             _model_embedder.append(default_embedder())
@@ -63,6 +62,8 @@ def embed_items(items: list[SourceItem], embed: Embedder | None = None):
         cache = _cache
     else:
         cache = {}
+    import numpy as np  # present whenever an embedder exists
+
     texts = [headline(i) for i in items]
     missing = [t for t in dict.fromkeys(texts) if t not in cache]
     if missing:
@@ -141,8 +142,6 @@ def independent_sources(items: list[SourceItem], vectors) -> set[str]:
 
 def semantic_discover(session: Session, now: datetime | None = None, embed: Embedder | None = None) -> list[Discovery]:
     now = now or utcnow()
-    import numpy as np
-
     window = timedelta(days=WINDOW_DAYS)
     comparable = comparable_sources(session, now)
     rows = session.exec(select(SourceItem).where(SourceItem.published_at > now - 2 * window, SourceItem.published_at <= now,
@@ -158,6 +157,8 @@ def semantic_discover(session: Session, now: datetime | None = None, embed: Embe
     vectors = embed_items(current + previous, embed)
     if vectors is None:
         return []
+    import numpy as np  # only needed once the optional model has produced vectors
+
     cur, prev = vectors[:len(current)], vectors[len(current):]
 
     near = (cur @ cur.T) >= SIMILARITY
