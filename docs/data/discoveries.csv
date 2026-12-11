@@ -1,10 +1,12 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Curve,phrase,11,1,Hacker News; arXiv,,"P-256, Workhorse Elliptic Curve, Dies at 29",https://www.int08h.com/post/p-256-obituary/
-2,Senate,phrase,10,1,Hacker News; RSS,,Jensen Huang’s defiant approach during appearance before Senate committee,https://www.politico.com/news/2026/12/03/jensen-huang-senate-testimony-01192031
-3,Nano Banana,phrase,8,0,GitHub; Hacker News; RSS,banana,Nano Banana 3,https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/
-4,FBI,phrase,7,0,Hacker News; RSS,,Lutnick Meddled in Nvidia Probes So Much That His Deputies Went to FBI,https://newrepublic.com/post/218584/lutnick-intefered-nvidia-probes-deputies-fbi
-5,Telescope,phrase,7,0,Hacker News; RSS,,NASA publishes first images from Roman Space Telescope,https://science.nasa.gov/mission/roman-space-telescope/first-images/
-6,Transcribe,phrase,7,0,GitHub; Hacker News; RSS,,Cohere Transcribe 2.0 and Nano: Apache 2.0 ASR models (2B and 450M),https://huggingface.co/CohereLabs/cohere-transcribe-2.0
-7,europe s,phrase,6,0,Hacker News; RSS,,Europe's Decrease in Cold Deaths Larger Than Its Increase in Heat Deaths,https://reason.com/2026/12/04/misleading-studies-fuel-alarming-headlines-about-europes-heat-deaths/
-8,York Times,phrase,6,1,Hacker News; RSS,,New York Times Co. To Buy Letterboxd for $330M,https://www.nytimes.com/2026/12/07/business/new-york-times-letterboxd-330-million.html
-9,Anthropic,meaning,9,3,Hacker News; RSS,,Anthropic bans cryptography research using Claude,https://twitter.com/AndrewCurran_/status/2130349842480402538
+1,Nano Banana,phrase,14,2,GitHub; Hacker News; RSS,nano; banana,"Misakago/langcore-live2d-studio — Zero-SDK WebGL2 Live2D Studio for LangCore (47-part Nano Banana 3 rig, Physics3, local ARKit 52 privacy face tracking, 5-language desktop & mobile UI + Agent Skill)",https://github.com/Misakago/langcore-live2d-studio
+2,Curve,phrase,11,1,Hacker News; arXiv,,"P-256, Workhorse Elliptic Curve, Dies at 29",https://www.int08h.com/post/p-256-obituary/
+3,Part,phrase,10,1,GitHub; Hacker News; RSS; arXiv,,"lexifina/lean-us-law — US federal and state law in force, in Lean 4 · Part of global law",https://github.com/lexifina/lean-us-law
+4,Muse,phrase,9,1,GitHub; Hacker News; RSS,,shuo4476-ship-it/muse-active-learning — Muse 主动学习 skill：让 Muse 遇到不会的事主动去 GitHub 学习、经用户确认后使用，并沉淀为记忆和技能,https://github.com/shuo4476-ship-it/muse-active-learning
+5,FBI,phrase,7,0,Hacker News; RSS,,Lutnick Meddled in Nvidia Probes So Much That His Deputies Went to FBI,https://newrepublic.com/post/218584/lutnick-intefered-nvidia-probes-deputies-fbi
+6,Telescope,phrase,7,0,Hacker News; RSS,,NASA publishes first images from Roman Space Telescope,https://science.nasa.gov/mission/roman-space-telescope/first-images/
+7,Transcribe,phrase,7,0,GitHub; Hacker News; RSS,,Gemini Transcribe 1,https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/
+8,DOJ,phrase,6,0,Hacker News; RSS,,DOJ Charges Exec Tied to Megaspeed with Smuggling Nvidia Chips,https://www.pbs.org/newshour/nation/chinese-ceo-working-on-behalf-of-megaspeed-diverted-nvidia-ai-chips-to-china-u-s-indictment-alleges
+9,IIS,phrase,6,0,GitHub; Hacker News,,"dinosn/CVE-2026-142748 — PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a stock IIS site; the injected VB.NET prints NEMESIIS-RCE: . Fixed in the 2026-12-08 .NET Framework updates. Standard library only, no command execution. Authorized testing only.",https://github.com/dinosn/CVE-2026-142748
+10,York Times,phrase,6,1,Hacker News; RSS,,New York Times Co. To Buy Letterboxd for $330M,https://www.nytimes.com/2026/12/07/business/new-york-times-letterboxd-330-million.html
+11,Anthropic,meaning,9,0,Hacker News; RSS,,Anthropic bans cryptography research using Claude,https://twitter.com/AndrewCurran_/status/2130349842480402538
