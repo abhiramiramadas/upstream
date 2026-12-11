@@ -43,10 +43,13 @@ def load():
         path = HERE / "data" / f"{src}.csv"
         if not path.exists():
             continue
-        have.append(src)
         with path.open() as f:
-            for r in csv.DictReader(f):
-                counts[r["term"]][date.fromisoformat(r["week"])][src] = int(r["count"])
+            rows = list(csv.DictReader(f))
+        if not rows:
+            continue                                   # a source with no data isn't a source
+        have.append(src)
+        for r in rows:
+            counts[r["term"]][date.fromisoformat(r["week"])][src] = int(r["count"])
     return counts, have
 
 
@@ -133,7 +136,7 @@ def main():
     grid = []
     for m in (3, 5, 10, 25):
         for g in (1.5, 2, 3):
-            for s in (2, 3):
+            for s in sorted({2, min(3, len(have))}):
                 r = with_rule(m, g, s, lambda: evaluate(counts, weeks, len(have)))
                 grid.append({"min_mentions": m, "growth": g, "min_sources": s, "recall": r["recall"],
                              "precision": r["precision"], "median_lag_weeks": r["median_lag_weeks"],
@@ -164,7 +167,7 @@ def main():
         c = b["counts_launch_week"]
         L.append(f"| {b['name']} | {b['launch']} | {'yes' if b['detected'] else '**missed**'} | "
                  f"{'' if b['lag_weeks'] is None else b['lag_weeks']} | {b['flags_near_launch']} | "
-                 f"{c['hn']} / {c['arxiv']} / {c['github']} |")
+                 + " / ".join(str(c[s]) if s in have else "–" for s in SOURCES) + " |")
     L += ["", "## Control terms (established before the window: any flag is a false positive)", "",
           "| Term | Weeks flagged |", "|---|---:|"]
     for c in r["controls"]:

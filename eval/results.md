@@ -1,6 +1,6 @@
 # Backtest: does Upstream's Emerging rule catch real breakouts?
 
-Sources: hn, arxiv, github · weeks 2023-05-01 to 2025-07-28 (118 weeks) · live rule: ≥5 mentions, ≥2 source types, ≥2× the week before.
+Sources: hn, github · weeks 2023-05-01 to 2025-07-28 (118 weeks) · live rule: ≥5 mentions, ≥2 source types, ≥2× the week before.
 Method and limitations: [METHODOLOGY.md](METHODOLOGY.md).
 
 ## Headline (live rule)
@@ -14,18 +14,18 @@ Method and limitations: [METHODOLOGY.md](METHODOLOGY.md).
 
 | Technology | Launch week | Caught? | Lag (weeks) | Flags near launch | Launch-week counts (HN / arXiv / GitHub) |
 |---|---|---|---:|---:|---|
-| 3D Gaussian Splatting | 2023-08-07 | yes | 2 | 2 | 2 / 0 / 1 |
-| Mamba (selective state spaces) | 2023-11-27 | yes | 3 | 1 | 0 / 0 / 1 |
-| OpenAI Sora | 2024-02-12 | yes | 0 | 1 | 27 / 0 / 15 |
-| Google Gemma | 2024-02-19 | yes | 0 | 1 | 16 / 0 / 85 |
-| Devin (Cognition) | 2024-03-11 | yes | 0 | 1 | 8 / 0 / 1 |
-| Llama 3 | 2024-04-15 | yes | -2 | 2 | 56 / 0 / 96 |
-| Kolmogorov-Arnold Networks | 2024-04-29 | yes | 0 | 1 | 11 / 0 / 29 |
-| Model Context Protocol | 2024-11-25 | yes | 0 | 1 | 13 / 0 / 65 |
-| DeepSeek-R1 | 2025-01-20 | yes | 0 | 2 | 42 / 0 / 123 |
-| Vibe coding | 2025-01-27 | yes | 1 | 2 | 0 / 0 / 4 |
-| Claude Code | 2025-02-24 | yes | -3 | 3 | 34 / 0 / 72 |
-| Agent2Agent (A2A) protocol | 2025-04-07 | yes | 0 | 1 | 4 / 0 / 18 |
+| 3D Gaussian Splatting | 2023-08-07 | yes | 2 | 2 | 2 / – / 1 |
+| Mamba (selective state spaces) | 2023-11-27 | yes | 3 | 1 | 0 / – / 1 |
+| OpenAI Sora | 2024-02-12 | yes | 0 | 1 | 27 / – / 15 |
+| Google Gemma | 2024-02-19 | yes | 0 | 1 | 16 / – / 85 |
+| Devin (Cognition) | 2024-03-11 | yes | 0 | 1 | 8 / – / 1 |
+| Llama 3 | 2024-04-15 | yes | -2 | 2 | 56 / – / 96 |
+| Kolmogorov-Arnold Networks | 2024-04-29 | yes | 0 | 1 | 11 / – / 29 |
+| Model Context Protocol | 2024-11-25 | yes | 0 | 1 | 13 / – / 65 |
+| DeepSeek-R1 | 2025-01-20 | yes | 0 | 2 | 42 / – / 123 |
+| Vibe coding | 2025-01-27 | yes | 1 | 2 | 0 / – / 4 |
+| Claude Code | 2025-02-24 | yes | -3 | 3 | 34 / – / 72 |
+| Agent2Agent (A2A) protocol | 2025-04-07 | yes | 0 | 1 | 4 / – / 18 |
 
 ## Control terms (established before the window: any flag is a false positive)
 
@@ -70,26 +70,14 @@ Method and limitations: [METHODOLOGY.md](METHODOLOGY.md).
 | Min mentions | Growth | Min sources | Recall | Precision | Median lag | False positives |
 |---:|---:|---:|---:|---:|---:|---:|
 | 3 | 1.5× | 2 | 100% | 37% | 0.0 | 39 |
-| 3 | 1.5× | 3 | 0% | – | None | 0 |
 | 3 | 2× | 2 | 100% | 41% | 0.0 | 30 |
-| 3 | 2× | 3 | 0% | – | None | 0 |
 | 3 | 3× | 2 | 92% | 44% | 0 | 22 |
-| 3 | 3× | 3 | 0% | – | None | 0 |
 | 5 | 1.5× | 2 | 100% | 40% | 0.0 | 28 |
-| 5 | 1.5× | 3 | 0% | – | None | 0 |
 | 5 | 2× | 2 **(live)** | 100% | 49% | 0.0 | 19 |
-| 5 | 2× | 3 | 0% | – | None | 0 |
 | 5 | 3× | 2 | 92% | 56% | 0 | 11 |
-| 5 | 3× | 3 | 0% | – | None | 0 |
 | 10 | 1.5× | 2 | 83% | 58% | 0.0 | 11 |
-| 10 | 1.5× | 3 | 0% | – | None | 0 |
 | 10 | 2× | 2 | 83% | 70% | 0.0 | 6 |
-| 10 | 2× | 3 | 0% | – | None | 0 |
 | 10 | 3× | 2 | 75% | 86% | 0 | 2 |
-| 10 | 3× | 3 | 0% | – | None | 0 |
 | 25 | 1.5× | 2 | 67% | 64% | 0.0 | 5 |
-| 25 | 1.5× | 3 | 0% | – | None | 0 |
 | 25 | 2× | 2 | 67% | 90% | 0.0 | 1 |
-| 25 | 2× | 3 | 0% | – | None | 0 |
 | 25 | 3× | 2 | 67% | 100% | 0.0 | 0 |
-| 25 | 3× | 3 | 0% | – | None | 0 |
