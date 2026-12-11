@@ -1,0 +1,528 @@
+{
+ "sources": [
+  "hn",
+  "arxiv",
+  "github"
+ ],
+ "weeks": [
+  "2023-05-01",
+  "2025-07-28"
+ ],
+ "live_rule": [
+  5,
+  2,
+  2
+ ],
+ "result": {
+  "recall": 1.0,
+  "median_lag_weeks": 0.0,
+  "missed": [],
+  "false_positive_flags": 19,
+  "control_term_weeks": 1053,
+  "control_flag_rate": 0.000949667616334283,
+  "precision": 0.4864864864864865,
+  "breakouts": [
+   {
+    "name": "3D Gaussian Splatting",
+    "launch": "2023-08-07",
+    "detected": true,
+    "lag_weeks": 2,
+    "flags_near_launch": 2,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 2,
+     "arxiv": 0,
+     "github": 1
+    }
+   },
+   {
+    "name": "Mamba (selective state spaces)",
+    "launch": "2023-11-27",
+    "detected": true,
+    "lag_weeks": 3,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 0,
+     "arxiv": 0,
+     "github": 1
+    }
+   },
+   {
+    "name": "OpenAI Sora",
+    "launch": "2024-02-12",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 27,
+     "arxiv": 0,
+     "github": 15
+    }
+   },
+   {
+    "name": "Google Gemma",
+    "launch": "2024-02-19",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 16,
+     "arxiv": 0,
+     "github": 85
+    }
+   },
+   {
+    "name": "Devin (Cognition)",
+    "launch": "2024-03-11",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 8,
+     "arxiv": 0,
+     "github": 1
+    }
+   },
+   {
+    "name": "Llama 3",
+    "launch": "2024-04-15",
+    "detected": true,
+    "lag_weeks": -2,
+    "flags_near_launch": 2,
+    "flags_before_name_existed": 5,
+    "counts_launch_week": {
+     "hn": 56,
+     "arxiv": 0,
+     "github": 96
+    }
+   },
+   {
+    "name": "Kolmogorov-Arnold Networks",
+    "launch": "2024-04-29",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 11,
+     "arxiv": 0,
+     "github": 29
+    }
+   },
+   {
+    "name": "Model Context Protocol",
+    "launch": "2024-11-25",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 13,
+     "arxiv": 0,
+     "github": 65
+    }
+   },
+   {
+    "name": "DeepSeek-R1",
+    "launch": "2025-01-20",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 2,
+    "flags_before_name_existed": 1,
+    "counts_launch_week": {
+     "hn": 42,
+     "arxiv": 0,
+     "github": 123
+    }
+   },
+   {
+    "name": "Vibe coding",
+    "launch": "2025-01-27",
+    "detected": true,
+    "lag_weeks": 1,
+    "flags_near_launch": 2,
+    "flags_before_name_existed": 1,
+    "counts_launch_week": {
+     "hn": 0,
+     "arxiv": 0,
+     "github": 4
+    }
+   },
+   {
+    "name": "Claude Code",
+    "launch": "2025-02-24",
+    "detected": true,
+    "lag_weeks": -3,
+    "flags_near_launch": 3,
+    "flags_before_name_existed": 11,
+    "counts_launch_week": {
+     "hn": 34,
+     "arxiv": 0,
+     "github": 72
+    }
+   },
+   {
+    "name": "Agent2Agent (A2A) protocol",
+    "launch": "2025-04-07",
+    "detected": true,
+    "lag_weeks": 0,
+    "flags_near_launch": 1,
+    "flags_before_name_existed": 0,
+    "counts_launch_week": {
+     "hn": 4,
+     "arxiv": 0,
+     "github": 18
+    }
+   }
+  ],
+  "controls": [
+   {
+    "name": "Kubernetes",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "PostgreSQL",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "React (UI library)",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "WebAssembly",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "Docker",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "Terraform",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "Apache Kafka",
+    "weeks_flagged": 0,
+    "weeks": []
+   },
+   {
+    "name": "GraphQL",
+    "weeks_flagged": 1,
+    "weeks": [
+     "2025-06-23"
+    ]
+   },
+   {
+    "name": "TensorFlow",
+    "weeks_flagged": 0,
+    "weeks": []
+   }
+  ],
+  "false_positives": [
+   [
+    "Llama 3",
+    "2023-07-17"
+   ],
+   [
+    "Llama 3",
+    "2023-09-25"
+   ],
+   [
+    "Llama 3",
+    "2024-01-29"
+   ],
+   [
+    "Llama 3",
+    "2024-02-26"
+   ],
+   [
+    "Llama 3",
+    "2024-03-11"
+   ],
+   [
+    "DeepSeek-R1",
+    "2024-11-18"
+   ],
+   [
+    "Vibe coding",
+    "2024-03-04"
+   ],
+   [
+    "Claude Code",
+    "2023-08-07"
+   ],
+   [
+    "Claude Code",
+    "2023-11-27"
+   ],
+   [
+    "Claude Code",
+    "2024-03-04"
+   ],
+   [
+    "Claude Code",
+    "2024-04-01"
+   ],
+   [
+    "Claude Code",
+    "2024-04-29"
+   ],
+   [
+    "Claude Code",
+    "2024-06-03"
+   ],
+   [
+    "Claude Code",
+    "2024-06-24"
+   ],
+   [
+    "Claude Code",
+    "2024-07-15"
+   ],
+   [
+    "Claude Code",
+    "2024-09-02"
+   ],
+   [
+    "Claude Code",
+    "2024-09-16"
+   ],
+   [
+    "Claude Code",
+    "2024-10-28"
+   ],
+   [
+    "GraphQL",
+    "2025-06-23"
+   ]
+  ]
+ },
+ "sensitivity": [
+  {
+   "min_mentions": 3,
+   "growth": 1.5,
+   "min_sources": 2,
+   "recall": 1.0,
+   "precision": 0.3709677419354839,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 39
+  },
+  {
+   "min_mentions": 3,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 3,
+   "growth": 2,
+   "min_sources": 2,
+   "recall": 1.0,
+   "precision": 0.4117647058823529,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 30
+  },
+  {
+   "min_mentions": 3,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 3,
+   "growth": 3,
+   "min_sources": 2,
+   "recall": 0.9166666666666666,
+   "precision": 0.4358974358974359,
+   "median_lag_weeks": 0,
+   "false_positive_flags": 22
+  },
+  {
+   "min_mentions": 3,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 5,
+   "growth": 1.5,
+   "min_sources": 2,
+   "recall": 1.0,
+   "precision": 0.40425531914893614,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 28
+  },
+  {
+   "min_mentions": 5,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 5,
+   "growth": 2,
+   "min_sources": 2,
+   "recall": 1.0,
+   "precision": 0.4864864864864865,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 19
+  },
+  {
+   "min_mentions": 5,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 5,
+   "growth": 3,
+   "min_sources": 2,
+   "recall": 0.9166666666666666,
+   "precision": 0.56,
+   "median_lag_weeks": 0,
+   "false_positive_flags": 11
+  },
+  {
+   "min_mentions": 5,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 10,
+   "growth": 1.5,
+   "min_sources": 2,
+   "recall": 0.8333333333333334,
+   "precision": 0.5769230769230769,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 11
+  },
+  {
+   "min_mentions": 10,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 10,
+   "growth": 2,
+   "min_sources": 2,
+   "recall": 0.8333333333333334,
+   "precision": 0.7,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 6
+  },
+  {
+   "min_mentions": 10,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 10,
+   "growth": 3,
+   "min_sources": 2,
+   "recall": 0.75,
+   "precision": 0.8571428571428571,
+   "median_lag_weeks": 0,
+   "false_positive_flags": 2
+  },
+  {
+   "min_mentions": 10,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
+   "growth": 1.5,
+   "min_sources": 2,
+   "recall": 0.6666666666666666,
+   "precision": 0.6428571428571429,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 5
+  },
+  {
+   "min_mentions": 25,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
+   "growth": 2,
+   "min_sources": 2,
+   "recall": 0.6666666666666666,
+   "precision": 0.9,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 1
+  },
+  {
+   "min_mentions": 25,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
+   "growth": 3,
+   "min_sources": 2,
+   "recall": 0.6666666666666666,
+   "precision": 1.0,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.0,
+   "precision": null,
+   "median_lag_weeks": null,
+   "false_positive_flags": 0
+  }
+ ]
+}

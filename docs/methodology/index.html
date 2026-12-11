@@ -53,7 +53,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
 <nav class="nav"><div><a class="brand" href="../">UPSTREAM</a><a class="link" href="https://github.com/abhiramiramadas/upstream">GitHub</a><a class="link" href="../data/alerts.xml">RSS</a><a class="btn" href="../app/">Open the dashboard</a></div></nav>
 <article>
 <h1>How UPSTREAM ranks trends, and how well it works</h1>
-<div class="meta">Methodology, evaluation and limitations · 4 min read</div>
+<div class="meta">Methodology, evaluation and limitations · 6 min read</div>
 <p>UPSTREAM says a technology is gaining attention and shows the posts, papers and repos behind
 that call. This page explains exactly how the call is made, tests it against technologies
 that really did take off, and lists what it can't tell you.</p>
@@ -150,6 +150,430 @@ minimum sources) to show the trade-off between catching more and flagging wrongl
 <p>If UPSTREAM flagged something that isn't real, or missed something that is, please
 <a href="https://github.com/abhiramiramadas/upstream/issues/new?template=signal-feedback.yml" target="_blank" rel="noopener">open a signal report</a>.
 Every report is a test case for the next version of the rule.</p>
+<h2>Latest results</h2>
+<p>Sources: hn, arxiv, github · weeks 2023-05-01 to 2025-07-28 (118 weeks) · live rule: ≥5 mentions, ≥2 source types, ≥2× the week before.
+Method and limitations: this page.</p>
+<h2>Headline (live rule)</h2>
+<ul>
+<li><strong>Caught 12 of 12 breakouts</strong> (recall 100%) within ±4 weeks of launch; median lag 0.0 weeks.</li>
+<li><strong>19 false-positive flags</strong>: precision 49% (flags near a real launch ÷ all flags).</li>
+<li>Established control terms were flagged in 0% of 1053 term-weeks.</li>
+<li>Missed: none.</li>
+</ul>
+<h2>Breakouts</h2>
+<table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>Launch week</th>
+<th>Caught?</th>
+<th style="text-align: right;">Lag (weeks)</th>
+<th style="text-align: right;">Flags near launch</th>
+<th>Launch-week counts (HN / arXiv / GitHub)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D Gaussian Splatting</td>
+<td>2023-08-07</td>
+<td>yes</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td>2 / 0 / 1</td>
+</tr>
+<tr>
+<td>Mamba (selective state spaces)</td>
+<td>2023-11-27</td>
+<td>yes</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td>0 / 0 / 1</td>
+</tr>
+<tr>
+<td>OpenAI Sora</td>
+<td>2024-02-12</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>27 / 0 / 15</td>
+</tr>
+<tr>
+<td>Google Gemma</td>
+<td>2024-02-19</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>16 / 0 / 85</td>
+</tr>
+<tr>
+<td>Devin (Cognition)</td>
+<td>2024-03-11</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>8 / 0 / 1</td>
+</tr>
+<tr>
+<td>Llama 3</td>
+<td>2024-04-15</td>
+<td>yes</td>
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">2</td>
+<td>56 / 0 / 96</td>
+</tr>
+<tr>
+<td>Kolmogorov-Arnold Networks</td>
+<td>2024-04-29</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>11 / 0 / 29</td>
+</tr>
+<tr>
+<td>Model Context Protocol</td>
+<td>2024-11-25</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>13 / 0 / 65</td>
+</tr>
+<tr>
+<td>DeepSeek-R1</td>
+<td>2025-01-20</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td>42 / 0 / 123</td>
+</tr>
+<tr>
+<td>Vibe coding</td>
+<td>2025-01-27</td>
+<td>yes</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td>0 / 0 / 4</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>2025-02-24</td>
+<td>yes</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">3</td>
+<td>34 / 0 / 72</td>
+</tr>
+<tr>
+<td>Agent2Agent (A2A) protocol</td>
+<td>2025-04-07</td>
+<td>yes</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>4 / 0 / 18</td>
+</tr>
+</tbody>
+</table>
+<h2>Control terms (established before the window: any flag is a false positive)</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th style="text-align: right;">Weeks flagged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kubernetes</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>React (UI library)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>WebAssembly</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Terraform</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Apache Kafka</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>GraphQL</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>TensorFlow</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<details><summary>Every false-positive flag</summary>
+
+- Llama 3, week of 2023-07-17
+- Llama 3, week of 2023-09-25
+- Llama 3, week of 2024-01-29
+- Llama 3, week of 2024-02-26
+- Llama 3, week of 2024-03-11
+- DeepSeek-R1, week of 2024-11-18
+- Vibe coding, week of 2024-03-04
+- Claude Code, week of 2023-08-07
+- Claude Code, week of 2023-11-27
+- Claude Code, week of 2024-03-04
+- Claude Code, week of 2024-04-01
+- Claude Code, week of 2024-04-29
+- Claude Code, week of 2024-06-03
+- Claude Code, week of 2024-06-24
+- Claude Code, week of 2024-07-15
+- Claude Code, week of 2024-09-02
+- Claude Code, week of 2024-09-16
+- Claude Code, week of 2024-10-28
+- GraphQL, week of 2025-06-23
+
+</details>
+
+<h2>Sensitivity: other thresholds</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Min mentions</th>
+<th style="text-align: right;">Growth</th>
+<th style="text-align: right;">Min sources</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Median lag</th>
+<th style="text-align: right;">False positives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">37%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">39</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">41%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">44%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2 <strong>(live)</strong></td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">49%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">92%</td>
+<td style="text-align: right;">56%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">83%</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">83%</td>
+<td style="text-align: right;">70%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">75%</td>
+<td style="text-align: right;">86%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">67%</td>
+<td style="text-align: right;">64%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">67%</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">67%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">None</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
 </article>
 <div class="cta"><p>See this week's signals<span>Free, nothing to install, updated every 6 hours.</span></p><a class="btn" href="../app/">Open the live dashboard</a></div>
 <footer>UPSTREAM · <a href="../">Home</a> · <a href="https://github.com/abhiramiramadas/upstream">Source on GitHub</a> · <a href="../data/alerts.xml">Alerts feed</a></footer>
