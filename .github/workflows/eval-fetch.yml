@@ -1,0 +1,60 @@
+name: Backtest data
+
+# Rebuilds eval/data/*.csv (weekly counts per backtest term) from the public APIs.
+# Resumable: re-run it if a source stops early on a rate limit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [hn, arxiv, github]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python eval/fetch.py ${{ matrix.source }} 330
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-${{ matrix.source }}
+          path: eval/data/${{ matrix.source }}.csv
+
+  commit:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data-*
+          path: eval/data
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the backtest on the new data
+        run: |
+          pip install -q -r backend/requirements.txt markdown
+          python eval/backtest.py
+          python scripts/build_essay.py methodology
+      - name: Commit
+        run: |
+          git config user.name "Abhirami"
+          git config user.email "abhiramiramadas2004@gmail.com"
+          git add eval docs/methodology
+          git diff --cached --quiet || git commit -m "Backtest data and results"
+          git pull --rebase
+          git push

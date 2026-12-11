@@ -118,6 +118,12 @@ Until the first successful collection the API serves illustrative sample data, c
 
 The dashboard adds 30-day sparklines and a timeline per trend, a compare chart for up to three trends, a starred watchlist (kept in your browser), New on the radar, and the weekly reports.
 
+## Does it work? (evaluation)
+
+The Emerging rule is backtested against 12 technologies that clearly took off between 2023 and 2025 (MCP, DeepSeek-R1, Sora, Mamba, KAN, Claude Code and others, each with a sourced launch date) and 9 established control terms. Weekly counts from Hacker News, arXiv and GitHub are rebuilt from their public APIs ([`eval/fetch.py`](eval/fetch.py)) and run through the same `score_topics` the live pipeline uses ([`eval/backtest.py`](eval/backtest.py)). It reports how many breakouts were caught and how late, the missed ones, every false positive, and how other thresholds would trade recall for precision.
+
+Results: [`eval/results.md`](eval/results.md) · method and limitations: [methodology page](https://abhiramiramadas.github.io/upstream/methodology/) ([source](eval/METHODOLOGY.md)) · wrong signal? [Report it](https://github.com/abhiramiramadas/upstream/issues/new?template=signal-feedback.yml).
+
 ## Open data
 Everything the dashboard shows is published as static files, refreshed every 6 hours. Use them freely in a spreadsheet, notebook or your own app; no key, no rate limit beyond GitHub's.
 

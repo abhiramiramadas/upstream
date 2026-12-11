@@ -30,6 +30,8 @@ import math
 
 WINDOW_DAYS = 7
 MIN_EMERGING = 5
+GROWTH_MULTIPLE = 2      # "at least double the previous window"
+MIN_SOURCES = 2
 MIN_COVERAGE = timedelta(days=2)
 GROWTH_PRIOR = 10
 
@@ -112,8 +114,8 @@ def score_topics(mentions: dict[str, list[Mention]], now: datetime, all_sources:
             change = 0.0
         else:
             change = round((comparable_cur - prev) / prev * 100, 1) if prev else (100.0 if comparable_cur else 0.0)
-        emerging = (comparable and comparable_cur >= MIN_EMERGING and len(sources) >= 2
-                    and (prev == 0 or comparable_cur >= 2 * prev))
+        emerging = (comparable and comparable_cur >= MIN_EMERGING and len(sources) >= MIN_SOURCES
+                    and (prev == 0 or comparable_cur >= GROWTH_MULTIPLE * prev))
         reason = ""
         if emerging:
             was = "none" if prev == 0 else str(prev)

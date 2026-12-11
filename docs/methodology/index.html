@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How UPSTREAM ranks trends, and how well it works · UPSTREAM</title>
+<meta name="description" content="UPSTREAM says a technology is gaining attention and shows the posts, papers and repos behind
+that call. This page explains exactly how the call is made, tests it against technologi…" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="UPSTREAM" />
+<meta property="og:title" content="How UPSTREAM ranks trends, and how well it works" />
+<meta property="og:description" content="UPSTREAM says a technology is gaining attention and shows the posts, papers and repos behind
+that call. This page explains exactly how the call is made, tests it against technologi…" />
+<meta property="og:url" content="https://abhiramiramadas.github.io/upstream/methodology/" />
+<meta property="og:image" content="https://abhiramiramadas.github.io/upstream/media/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How UPSTREAM ranks trends, and how well it works" />
+<meta name="twitter:description" content="UPSTREAM says a technology is gaining attention and shows the posts, papers and repos behind
+that call. This page explains exactly how the call is made, tests it against technologi…" />
+<meta name="twitter:image" content="https://abhiramiramadas.github.io/upstream/media/og.png" />
+<link rel="alternate" type="application/rss+xml" title="UPSTREAM alerts" href="https://abhiramiramadas.github.io/upstream/data/alerts.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:dark;--bg:#0b0f18;--ink:#e8eaf1;--soft:#c4cad6;--muted:#8993a7;--line:#242d3e;--acc:#a78bfa;--acc2:#c7baff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc2);text-underline-offset:3px}
+.nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,15,24,.85);backdrop-filter:blur(10px);z-index:2}
+.nav div{max-width:1040px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:20px}
+.brand{font:700 15px 'Space Grotesk';letter-spacing:.14em;color:var(--ink);text-decoration:none;margin-right:auto}
+.nav a.link{color:var(--muted);text-decoration:none;font-size:14px}.nav a.link:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--acc);color:#120d24;text-decoration:none;font:600 14px 'DM Sans';padding:9px 16px;border-radius:9px}
+article{max-width:700px;margin:0 auto;padding:64px 20px 40px}
+h1{font:700 clamp(34px,5.4vw,52px)/1.06 'Space Grotesk';letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+.meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+h2{font:600 27px/1.2 'Space Grotesk';letter-spacing:-.015em;margin:52px 0 14px}
+p,li{color:var(--soft)}p{margin:0 0 20px}
+strong{color:var(--ink)}
+ol,ul{padding-left:1.3em;margin:0 0 22px}li{margin:6px 0}
+code{font:15px ui-monospace,SFMono-Regular,Menlo,monospace;background:#151b2a;border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+blockquote{margin:24px 0;padding:4px 0 4px 20px;border-left:3px solid var(--acc);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0;display:block;overflow-x:auto}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}td:not(:first-child){white-space:nowrap}details{margin:16px 0;color:var(--soft)}summary{cursor:pointer;color:var(--acc2)}
+.cta{max-width:700px;margin:10px auto 72px;padding:26px 24px;border:1px solid #3a3462;border-radius:14px;background:#14122a;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.cta p{margin:0;color:var(--ink);font-size:17px}.cta span{display:block;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center;padding:26px 20px}
+@media(max-width:600px){body{font-size:17px}.nav a.link{display:none}.cta{margin:10px 16px 56px}}
+</style>
+  <script defer src="https://abhi-radar.vercel.app/r.js" data-site="upstream"></script>
+</head>
+<body>
+<nav class="nav"><div><a class="brand" href="../">UPSTREAM</a><a class="link" href="https://github.com/abhiramiramadas/upstream">GitHub</a><a class="link" href="../data/alerts.xml">RSS</a><a class="btn" href="../app/">Open the dashboard</a></div></nav>
+<article>
+<h1>How UPSTREAM ranks trends, and how well it works</h1>
+<div class="meta">Methodology, evaluation and limitations · 4 min read</div>
+<p>UPSTREAM says a technology is gaining attention and shows the posts, papers and repos behind
+that call. This page explains exactly how the call is made, tests it against technologies
+that really did take off, and lists what it can't tell you.</p>
+<h2>What it measures</h2>
+<p>Every 6 hours UPSTREAM collects items from Hacker News, a set of RSS feeds, arXiv, new GitHub
+repos and Hugging Face. Each item is matched to topics from a hand-curated keyword list (and,
+conservatively, by meaning; see the README). For each topic it then compares <strong>the last 7 days</strong>
+with <strong>the 7 days before</strong>.</p>
+<p><strong>Momentum (0–100)</strong> is a weighted blend:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th style="text-align: right;">Weight</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Volume</td>
+<td style="text-align: right;">45%</td>
+<td>The share of each source's items that mention the topic, summed so every source has equal say, relative to the busiest topic, square-rooted</td>
+</tr>
+<tr>
+<td>Growth</td>
+<td style="text-align: right;">35%</td>
+<td>This week vs last week, mapped to 0–1, then pulled toward neutral when counts are small: weight n / (n + 10), so 4 vs 1 counts for little and 400 vs 100 counts fully</td>
+</tr>
+<tr>
+<td>Spread</td>
+<td style="text-align: right;">20%</td>
+<td>How many independent source types mention it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Emerging Signal</strong> is a separate yes/no call for things that are small but accelerating:</p>
+<ul>
+<li>at least <strong>5</strong> mentions this week,</li>
+<li>from at least <strong>2</strong> source types,</li>
+<li>and at least <strong>2×</strong> last week's count (or new this week).</li>
+</ul>
+<p>Sources that don't cover all of last week (a new database, an API that can't reach back) are
+scaled or left out of the growth comparison, so a fresh start doesn't make everything look
+like it's exploding.</p>
+<h2>The evaluation</h2>
+<p>Two weeks of live data can't show whether the rule works, so the evaluation rebuilds the past.
+<a href="https://github.com/abhiramiramadas/upstream/blob/main/eval/fetch.py" target="_blank" rel="noopener"><code>fetch.py</code></a> asks three public APIs how many items mentioned each term in every week
+from May 2023 to July 2025:</p>
+<ul>
+<li><strong>Hacker News</strong>: stories matching the term (Algolia search API)</li>
+<li><strong>arXiv</strong>: papers submitted that week matching the term</li>
+<li><strong>GitHub</strong>: repositories created that week with the term in the name or description</li>
+</ul>
+<p><a href="https://github.com/abhiramiramadas/upstream/blob/main/eval/backtest.py" target="_blank" rel="noopener"><code>backtest.py</code></a> feeds those weekly counts, week by week, through UPSTREAM's own
+<code>score_topics</code> function (the same code the live pipeline runs) and records every week the
+rule says "emerging".</p>
+<h3>Ground truth</h3>
+<p><strong>12 breakouts</strong>, each with the date it was first announced and a source for that date
+(<a href="https://github.com/abhiramiramadas/upstream/blob/main/eval/terms.json" target="_blank" rel="noopener"><code>terms.json</code></a>): 3D Gaussian Splatting, Mamba, OpenAI Sora, Google Gemma,
+Devin, Llama 3, Kolmogorov-Arnold Networks, Model Context Protocol, DeepSeek-R1, vibe coding,
+Claude Code, and Google's Agent2Agent protocol.</p>
+<p><strong>9 control terms</strong> that were already established before the window (Kubernetes, PostgreSQL,
+React, WebAssembly, Docker, Terraform, Kafka, GraphQL, TensorFlow). They have ups and downs, but
+none of them "emerged" in 2023–2025, so any Emerging flag on them is a false positive.</p>
+<h3>What counts as what</h3>
+<ul>
+<li><strong>Caught</strong>: the rule flags a breakout at least once from 4 weeks before to 4 weeks after its launch.</li>
+<li><strong>Lag</strong>: weeks from the launch week to the first flag in that range (negative means early).</li>
+<li><strong>Missed trend</strong>: a breakout never flagged in that range.</li>
+<li><strong>False positive</strong>: any flag on a control term, or a flag on a breakout term more than 4 weeks
+  before it existed (meaning the words matched something else).</li>
+<li><strong>Precision</strong>: flags near a real launch, divided by all flags.</li>
+</ul>
+<p>The backtest also re-runs the rule with other thresholds (minimum mentions, growth multiple,
+minimum sources) to show the trade-off between catching more and flagging wrongly.</p>
+<h2>Limitations</h2>
+<ul>
+<li><strong>Three sources, not five.</strong> RSS feeds and Hugging Face can't be queried for past weeks, so the
+  backtest uses Hacker News, arXiv and GitHub only. Live UPSTREAM has more evidence to work with.</li>
+<li><strong>Search counts, not UPSTREAM's matcher.</strong> Historical counts come from each API's own search,
+  which is looser than UPSTREAM's word-boundary keyword matching. Ambiguous names (Mamba, Gemma,
+  Devin) pick up unrelated items, which makes the baseline noisier than it would be live.</li>
+<li><strong>Weekly, not every 6 hours.</strong> The backtest checks once per calendar week. The live system checks
+  every 6 hours with a rolling window, so it can flag a few days sooner than the lag shown here.</li>
+<li><strong>The topic has to be on the list.</strong> This tests the scoring rule assuming the topic is tracked.
+  Live, a brand-new name is first surfaced by <em>New on the radar</em>, not by the Emerging rule.</li>
+<li><strong>Small, hand-picked ground truth.</strong> 12 breakouts and 9 controls is enough to see how the rule
+  behaves, not to put a precise number on it. Picking famous breakouts also favours the rule:
+  these were all loud launches.</li>
+<li><strong>Attention is not importance.</strong> A flag means more people are talking, publishing and building
+  around something this week. It doesn't mean it is good, lasting or right for you.</li>
+</ul>
+<h2>Tell me where it's wrong</h2>
+<p>If UPSTREAM flagged something that isn't real, or missed something that is, please
+<a href="https://github.com/abhiramiramadas/upstream/issues/new?template=signal-feedback.yml" target="_blank" rel="noopener">open a signal report</a>.
+Every report is a test case for the next version of the rule.</p>
+</article>
+<div class="cta"><p>See this week's signals<span>Free, nothing to install, updated every 6 hours.</span></p><a class="btn" href="../app/">Open the live dashboard</a></div>
+<footer>UPSTREAM · <a href="../">Home</a> · <a href="https://github.com/abhiramiramadas/upstream">Source on GitHub</a> · <a href="../data/alerts.xml">Alerts feed</a></footer>
+</body>
+</html>

@@ -2,20 +2,35 @@
 
     pip install markdown
     python scripts/build_essay.py
+    python scripts/build_essay.py methodology   # eval/METHODOLOGY.md + eval/results.md -> docs/methodology/
 
 Edit the Markdown, run this, commit both files.
 """
 from pathlib import Path
 import html
 import re
+import sys
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs" / "launch-essay.md"
-OUT = ROOT / "docs" / "essay" / "index.html"
 SITE = "https://abhiramiramadas.github.io/upstream/"
+PAGE = sys.argv[1] if len(sys.argv) > 1 else "essay"
+if PAGE == "methodology":
+    SRC = ROOT / "eval" / "METHODOLOGY.md"
+    text = SRC.read_text(encoding="utf-8")
+    results = ROOT / "eval" / "results.md"
+    if results.exists():   # current numbers go on the page under the method
+        r = results.read_text(encoding="utf-8")
+        r = re.sub(r"^# .+\n", "", r, count=1, flags=re.M).replace("[METHODOLOGY.md](METHODOLOGY.md)", "this page")
+        text += "\n\n# Latest results\n\n" + r
+    # links that are relative to eval/ in the repo point at GitHub on the site
+    text = re.sub(r"\]\((?!http|#)([^)]+)\)", r"](https://github.com/abhiramiramadas/upstream/blob/main/eval/\1)", text)
+    text = text.replace("\n# Latest results", "\n## Latest results")
+else:
+    SRC = ROOT / "docs" / "launch-essay.md"
+    text = SRC.read_text(encoding="utf-8")
+OUT = ROOT / "docs" / PAGE / "index.html"
 
-text = SRC.read_text(encoding="utf-8")
 title = re.search(r"^# (.+)$", text, re.M).group(1).strip()
 body_md = re.sub(r"^# .+\n", "", text, count=1, flags=re.M).strip()
 byline_match = re.match(r"\*\*(.+?)\*\*\s*\n", body_md)
@@ -39,7 +54,7 @@ page = f"""<!doctype html>
 <meta property="og:site_name" content="UPSTREAM" />
 <meta property="og:title" content="{html.escape(title)}" />
 <meta property="og:description" content="{html.escape(description)}" />
-<meta property="og:url" content="{SITE}essay/" />
+<meta property="og:url" content="{SITE}{PAGE}/" />
 <meta property="og:image" content="{SITE}media/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{html.escape(title)}" />
@@ -68,11 +83,13 @@ strong{{color:var(--ink)}}
 ol,ul{{padding-left:1.3em;margin:0 0 22px}}li{{margin:6px 0}}
 code{{font:15px ui-monospace,SFMono-Regular,Menlo,monospace;background:#151b2a;border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}}
 blockquote{{margin:24px 0;padding:4px 0 4px 20px;border-left:3px solid var(--acc);color:var(--ink)}}
+table{{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0;display:block;overflow-x:auto}}th,td{{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}th{{color:var(--muted);font-weight:600}}td:not(:first-child){{white-space:nowrap}}details{{margin:16px 0;color:var(--soft)}}summary{{cursor:pointer;color:var(--acc2)}}
 .cta{{max-width:700px;margin:10px auto 72px;padding:26px 24px;border:1px solid #3a3462;border-radius:14px;background:#14122a;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}}
 .cta p{{margin:0;color:var(--ink);font-size:17px}}.cta span{{display:block;color:var(--muted);font-size:14px}}
 footer{{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center;padding:26px 20px}}
 @media(max-width:600px){{body{{font-size:17px}}.nav a.link{{display:none}}.cta{{margin:10px 16px 56px}}}}
 </style>
+  <script defer src="https://abhi-radar.vercel.app/r.js" data-site="upstream"></script>
 </head>
 <body>
 <nav class="nav"><div><a class="brand" href="../">UPSTREAM</a><a class="link" href="https://github.com/abhiramiramadas/upstream">GitHub</a><a class="link" href="../data/alerts.xml">RSS</a><a class="btn" href="../app/">Open the dashboard</a></div></nav>

@@ -1,0 +1,224 @@
+{
+ "_about": "Ground truth for the backtest. 'breakouts' are technologies that clearly took off, each with the date it was first publicly announced/released and a source for that date. 'controls' were already established before the window, so an Emerging flag on them is a false positive. Queries are per source; phrases are deliberately specific to limit name collisions.",
+ "window": {
+  "start": "2023-05-01",
+  "end": "2025-07-28"
+ },
+ "breakouts": [
+  {
+   "slug": "gaussian-splatting",
+   "name": "3D Gaussian Splatting",
+   "date": "2023-08-08",
+   "source": "https://arxiv.org/abs/2308.04079",
+   "q": {
+    "hn": "gaussian splatting",
+    "arxiv": "\"gaussian splatting\"",
+    "github": "\"gaussian splatting\""
+   }
+  },
+  {
+   "slug": "mamba",
+   "name": "Mamba (selective state spaces)",
+   "date": "2023-12-01",
+   "source": "https://arxiv.org/abs/2312.00752",
+   "q": {
+    "hn": "mamba state space",
+    "arxiv": "mamba AND \"state space\"",
+    "github": "mamba ssm"
+   }
+  },
+  {
+   "slug": "sora",
+   "name": "OpenAI Sora",
+   "date": "2024-02-15",
+   "source": "https://openai.com/sora",
+   "q": {
+    "hn": "openai sora",
+    "arxiv": "sora AND video",
+    "github": "sora video"
+   }
+  },
+  {
+   "slug": "gemma",
+   "name": "Google Gemma",
+   "date": "2024-02-21",
+   "source": "https://techcrunch.com/2024/02/21/google-launches-two-new-open-llms/",
+   "q": {
+    "hn": "gemma google",
+    "arxiv": "gemma",
+    "github": "gemma"
+   }
+  },
+  {
+   "slug": "devin",
+   "name": "Devin (Cognition)",
+   "date": "2024-03-12",
+   "source": "https://cognition.ai/blog/introducing-devin",
+   "q": {
+    "hn": "devin cognition",
+    "arxiv": "devin AND software",
+    "github": "devin agent"
+   }
+  },
+  {
+   "slug": "llama-3",
+   "name": "Llama 3",
+   "date": "2024-04-18",
+   "source": "https://ai.meta.com/blog/meta-llama-3/",
+   "q": {
+    "hn": "llama 3",
+    "arxiv": "\"llama 3\" OR \"llama-3\"",
+    "github": "llama3"
+   }
+  },
+  {
+   "slug": "kan",
+   "name": "Kolmogorov-Arnold Networks",
+   "date": "2024-04-30",
+   "source": "https://arxiv.org/abs/2404.19756",
+   "q": {
+    "hn": "kolmogorov arnold",
+    "arxiv": "\"kolmogorov-arnold\" OR \"kolmogorov arnold\"",
+    "github": "kolmogorov arnold"
+   }
+  },
+  {
+   "slug": "mcp",
+   "name": "Model Context Protocol",
+   "date": "2024-11-25",
+   "source": "https://www.anthropic.com/news/model-context-protocol",
+   "q": {
+    "hn": "model context protocol",
+    "arxiv": "\"model context protocol\"",
+    "github": "\"model context protocol\""
+   }
+  },
+  {
+   "slug": "deepseek-r1",
+   "name": "DeepSeek-R1",
+   "date": "2025-01-20",
+   "source": "https://www.deepseek.com/en/news/deepseek-r1/",
+   "q": {
+    "hn": "deepseek r1",
+    "arxiv": "\"deepseek-r1\" OR \"deepseek r1\"",
+    "github": "deepseek-r1"
+   }
+  },
+  {
+   "slug": "vibe-coding",
+   "name": "Vibe coding",
+   "date": "2025-02-02",
+   "source": "https://en.wikipedia.org/wiki/Vibe_coding",
+   "q": {
+    "hn": "vibe coding",
+    "arxiv": "\"vibe coding\"",
+    "github": "\"vibe coding\""
+   }
+  },
+  {
+   "slug": "claude-code",
+   "name": "Claude Code",
+   "date": "2025-02-24",
+   "source": "https://www.anthropic.com/news/claude-3-7-sonnet",
+   "q": {
+    "hn": "claude code",
+    "arxiv": "\"claude code\"",
+    "github": "\"claude code\""
+   }
+  },
+  {
+   "slug": "a2a",
+   "name": "Agent2Agent (A2A) protocol",
+   "date": "2025-04-09",
+   "source": "https://thenewstack.io/googles-agent2agent-protocol-helps-ai-agents-talk-to-each-other/",
+   "q": {
+    "hn": "agent2agent",
+    "arxiv": "agent2agent OR \"A2A protocol\"",
+    "github": "a2a protocol"
+   }
+  }
+ ],
+ "controls": [
+  {
+   "slug": "kubernetes",
+   "name": "Kubernetes",
+   "q": {
+    "hn": "kubernetes",
+    "arxiv": "kubernetes",
+    "github": "kubernetes"
+   }
+  },
+  {
+   "slug": "postgresql",
+   "name": "PostgreSQL",
+   "q": {
+    "hn": "postgres",
+    "arxiv": "postgresql",
+    "github": "postgresql"
+   }
+  },
+  {
+   "slug": "react",
+   "name": "React (UI library)",
+   "q": {
+    "hn": "react js",
+    "arxiv": "react AND javascript",
+    "github": "react"
+   }
+  },
+  {
+   "slug": "webassembly",
+   "name": "WebAssembly",
+   "q": {
+    "hn": "webassembly",
+    "arxiv": "webassembly",
+    "github": "webassembly"
+   }
+  },
+  {
+   "slug": "docker",
+   "name": "Docker",
+   "q": {
+    "hn": "docker",
+    "arxiv": "docker",
+    "github": "docker"
+   }
+  },
+  {
+   "slug": "terraform",
+   "name": "Terraform",
+   "q": {
+    "hn": "terraform",
+    "arxiv": "terraform",
+    "github": "terraform"
+   }
+  },
+  {
+   "slug": "kafka",
+   "name": "Apache Kafka",
+   "q": {
+    "hn": "kafka",
+    "arxiv": "kafka",
+    "github": "kafka"
+   }
+  },
+  {
+   "slug": "graphql",
+   "name": "GraphQL",
+   "q": {
+    "hn": "graphql",
+    "arxiv": "graphql",
+    "github": "graphql"
+   }
+  },
+  {
+   "slug": "tensorflow",
+   "name": "TensorFlow",
+   "q": {
+    "hn": "tensorflow",
+    "arxiv": "tensorflow",
+    "github": "tensorflow"
+   }
+  }
+ ]
+}

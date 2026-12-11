@@ -1,0 +1,36 @@
+name: Signal report
+description: UPSTREAM flagged something that isn't real, missed something that is, or explained it badly.
+title: "[signal] "
+labels: ["signal-feedback"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - Flagged as emerging, but it isn't
+        - Missed something that is taking off
+        - Ranked too high or too low
+        - The explanation or evidence is wrong
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic or technology
+      placeholder: e.g. Model Context Protocol
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why do you think so?
+      description: Links help a lot (a post, a paper, a repo, a chart).
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When did you see it?
+      placeholder: date, or "this week"

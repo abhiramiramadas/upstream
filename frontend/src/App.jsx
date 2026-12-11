@@ -219,6 +219,7 @@ function App() {
       </nav>
       <div className="sidebar-bottom">
         {live && <div className="upgrade-card"><Star size={17}/><strong>{following.size ? `Following ${following.size} trend${following.size === 1 ? "" : "s"}` : "Follow trends you care about"}</strong><p>{following.size ? "Changes to them show up under Since your last visit. Saved in this browser." : "Tap the star on any trend. No account needed; it's saved in this browser."}</p></div>}
+        <a className="nav-item" href="../methodology/"><FileText size={17}/> Methodology</a>
         <a className="nav-item" href="../"><CircleHelp size={17}/> About UPSTREAM</a>
         <div className="profile"><div className="avatar"><RefreshCw size={13}/></div><div><strong>{live ? `Data updated ${ago(dataTime) || "recently"}` : "Sample data"}</strong><span>{mode === "snapshot" ? "Refreshes every 6 hours" : mode === "live" ? "Your local collection" : "No live data loaded"}</span></div>{feedUrl && <a className="profile-feed" href={feedUrl} target="_blank" rel="noreferrer" title="Alerts feed (RSS)" aria-label="Alerts feed (RSS)"><Bell size={14}/></a>}</div>
       </div>
@@ -317,7 +318,7 @@ function App() {
           </a>)}
           {sources.length === 0 && <div className="empty">No items yet.</div>}
         </section>
-        <footer>UPSTREAM <span>·</span> Built to find signal in the noise.{feedUrl && <> <span>·</span> <a className="footer-feed" href={feedUrl} target="_blank" rel="noreferrer">Alerts feed (RSS)</a> <span>·</span> <a className="footer-feed" href="https://github.com/abhiramiramadas/upstream#open-data" target="_blank" rel="noreferrer">Download the data (CSV)</a></>} <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
+        <footer>UPSTREAM <span>·</span> Built to find signal in the noise.{feedUrl && <> <span>·</span> <a className="footer-feed" href={feedUrl} target="_blank" rel="noreferrer">Alerts feed (RSS)</a> <span>·</span> <a className="footer-feed" href="https://github.com/abhiramiramadas/upstream#open-data" target="_blank" rel="noreferrer">Download the data (CSV)</a></>} <span>·</span> <a className="footer-feed" href="https://github.com/abhiramiramadas/upstream/issues/new?template=signal-feedback.yml" target="_blank" rel="noreferrer">Report a wrong signal</a> <span className="footer-right">{live ? `Updated ${ago(stats?.last_collected_at)}` : "Sample data"}</span></footer>
       </section>
     </main>
 
