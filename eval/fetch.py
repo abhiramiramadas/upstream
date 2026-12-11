@@ -42,7 +42,7 @@ def get(url, headers=None, tries=5):
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read().decode()
         except urllib.error.HTTPError as e:
-            if e.code in (403, 429, 503) and attempt < tries - 1:
+            if e.code in (403, 429, 500, 502, 503) and attempt < tries - 1:
                 wait = int(e.headers.get("Retry-After") or 0) or 30 * (attempt + 1)
                 print(f"  {e.code}, waiting {wait}s", flush=True)
                 time.sleep(wait)
@@ -71,7 +71,7 @@ def count_arxiv(q, wk):
     end = wk + timedelta(days=6)
     terms = " ".join(t if t in ("AND", "OR") else f"all:{t}" for t in re.findall(r'"[^"]+"|\S+', q))
     query = f"({terms}) AND submittedDate:[{wk:%Y%m%d}0000 TO {end:%Y%m%d}2359]"
-    url = "http://export.arxiv.org/api/query?" + urllib.parse.urlencode({"search_query": query, "max_results": 0})
+    url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({"search_query": query, "max_results": 0})
     text = get(url)
     time.sleep(3.1)                                   # arXiv API terms: one request every 3 seconds
     m = re.search(r"<opensearch:totalResults[^>]*>(\d+)<", text)
