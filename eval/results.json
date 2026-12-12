@@ -1,6 +1,7 @@
 {
  "sources": [
   "hn",
+  "arxiv",
   "github"
  ],
  "weeks": [
@@ -16,10 +17,10 @@
   "recall": 1.0,
   "median_lag_weeks": 0.0,
   "missed": [],
-  "false_positive_flags": 19,
+  "false_positive_flags": 26,
   "control_term_weeks": 1053,
   "control_flag_rate": 0.000949667616334283,
-  "precision": 0.4864864864864865,
+  "precision": 0.43478260869565216,
   "breakouts": [
    {
     "name": "3D Gaussian Splatting",
@@ -30,7 +31,7 @@
     "flags_before_name_existed": 0,
     "counts_launch_week": {
      "hn": 2,
-     "arxiv": 0,
+     "arxiv": 1,
      "github": 1
     }
    },
@@ -43,7 +44,7 @@
     "flags_before_name_existed": 0,
     "counts_launch_week": {
      "hn": 0,
-     "arxiv": 0,
+     "arxiv": 1,
      "github": 1
     }
    },
@@ -64,12 +65,12 @@
     "name": "Google Gemma",
     "launch": "2024-02-19",
     "detected": true,
-    "lag_weeks": 0,
-    "flags_near_launch": 1,
-    "flags_before_name_existed": 0,
+    "lag_weeks": -1,
+    "flags_near_launch": 2,
+    "flags_before_name_existed": 5,
     "counts_launch_week": {
      "hn": 16,
-     "arxiv": 0,
+     "arxiv": 4,
      "github": 85
     }
    },
@@ -90,12 +91,12 @@
     "name": "Llama 3",
     "launch": "2024-04-15",
     "detected": true,
-    "lag_weeks": -2,
-    "flags_near_launch": 2,
-    "flags_before_name_existed": 5,
+    "lag_weeks": -3,
+    "flags_near_launch": 3,
+    "flags_before_name_existed": 6,
     "counts_launch_week": {
      "hn": 56,
-     "arxiv": 0,
+     "arxiv": 1,
      "github": 96
     }
    },
@@ -108,7 +109,7 @@
     "flags_before_name_existed": 0,
     "counts_launch_week": {
      "hn": 11,
-     "arxiv": 0,
+     "arxiv": 1,
      "github": 29
     }
    },
@@ -131,10 +132,10 @@
     "detected": true,
     "lag_weeks": 0,
     "flags_near_launch": 2,
-    "flags_before_name_existed": 1,
+    "flags_before_name_existed": 2,
     "counts_launch_week": {
      "hn": 42,
-     "arxiv": 0,
+     "arxiv": 4,
      "github": 123
     }
    },
@@ -229,6 +230,26 @@
   ],
   "false_positives": [
    [
+    "Google Gemma",
+    "2023-05-29"
+   ],
+   [
+    "Google Gemma",
+    "2023-08-14"
+   ],
+   [
+    "Google Gemma",
+    "2023-10-23"
+   ],
+   [
+    "Google Gemma",
+    "2023-11-13"
+   ],
+   [
+    "Google Gemma",
+    "2024-01-15"
+   ],
+   [
     "Llama 3",
     "2023-07-17"
    ],
@@ -238,11 +259,15 @@
    ],
    [
     "Llama 3",
+    "2023-10-09"
+   ],
+   [
+    "Llama 3",
     "2024-01-29"
    ],
    [
     "Llama 3",
-    "2024-02-26"
+    "2024-02-12"
    ],
    [
     "Llama 3",
@@ -251,6 +276,10 @@
    [
     "DeepSeek-R1",
     "2024-11-18"
+   ],
+   [
+    "DeepSeek-R1",
+    "2024-12-02"
    ],
    [
     "Vibe coding",
@@ -312,81 +341,162 @@
    "growth": 1.5,
    "min_sources": 2,
    "recall": 1.0,
-   "precision": 0.3709677419354839,
+   "precision": 0.32,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 51
+  },
+  {
+   "min_mentions": 3,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.4166666666666667,
+   "precision": 0.5333333333333333,
+   "median_lag_weeks": 0,
+   "false_positive_flags": 7
+  },
+  {
+   "min_mentions": 3,
+   "growth": 2,
+   "min_sources": 2,
+   "recall": 1.0,
+   "precision": 0.36065573770491804,
    "median_lag_weeks": 0.0,
    "false_positive_flags": 39
   },
   {
    "min_mentions": 3,
    "growth": 2,
-   "min_sources": 2,
-   "recall": 1.0,
-   "precision": 0.4117647058823529,
-   "median_lag_weeks": 0.0,
-   "false_positive_flags": 30
+   "min_sources": 3,
+   "recall": 0.4166666666666667,
+   "precision": 0.6153846153846154,
+   "median_lag_weeks": 0,
+   "false_positive_flags": 5
   },
   {
    "min_mentions": 3,
    "growth": 3,
    "min_sources": 2,
    "recall": 0.9166666666666666,
-   "precision": 0.4358974358974359,
+   "precision": 0.38095238095238093,
    "median_lag_weeks": 0,
-   "false_positive_flags": 22
+   "false_positive_flags": 26
+  },
+  {
+   "min_mentions": 3,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.4166666666666667,
+   "precision": 0.6666666666666666,
+   "median_lag_weeks": 0,
+   "false_positive_flags": 3
   },
   {
    "min_mentions": 5,
    "growth": 1.5,
    "min_sources": 2,
    "recall": 1.0,
-   "precision": 0.40425531914893614,
+   "precision": 0.3684210526315789,
    "median_lag_weeks": 0.0,
-   "false_positive_flags": 28
+   "false_positive_flags": 36
+  },
+  {
+   "min_mentions": 5,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 0.5384615384615384,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 6
   },
   {
    "min_mentions": 5,
    "growth": 2,
    "min_sources": 2,
    "recall": 1.0,
-   "precision": 0.4864864864864865,
+   "precision": 0.43478260869565216,
    "median_lag_weeks": 0.0,
-   "false_positive_flags": 19
+   "false_positive_flags": 26
+  },
+  {
+   "min_mentions": 5,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 0.6363636363636364,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 4
   },
   {
    "min_mentions": 5,
    "growth": 3,
    "min_sources": 2,
    "recall": 0.9166666666666666,
-   "precision": 0.56,
+   "precision": 0.5185185185185185,
    "median_lag_weeks": 0,
-   "false_positive_flags": 11
+   "false_positive_flags": 13
+  },
+  {
+   "min_mentions": 5,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 0.7142857142857143,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 2
   },
   {
    "min_mentions": 10,
    "growth": 1.5,
    "min_sources": 2,
    "recall": 0.8333333333333334,
-   "precision": 0.5769230769230769,
+   "precision": 0.5666666666666667,
    "median_lag_weeks": 0.0,
-   "false_positive_flags": 11
+   "false_positive_flags": 13
+  },
+  {
+   "min_mentions": 10,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 0.8571428571428571,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 1
   },
   {
    "min_mentions": 10,
    "growth": 2,
    "min_sources": 2,
    "recall": 0.8333333333333334,
-   "precision": 0.7,
+   "precision": 0.6666666666666666,
    "median_lag_weeks": 0.0,
-   "false_positive_flags": 6
+   "false_positive_flags": 8
+  },
+  {
+   "min_mentions": 10,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 0.8571428571428571,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 1
   },
   {
    "min_mentions": 10,
    "growth": 3,
    "min_sources": 2,
    "recall": 0.75,
-   "precision": 0.8571428571428571,
+   "precision": 0.8,
    "median_lag_weeks": 0,
-   "false_positive_flags": 2
+   "false_positive_flags": 3
+  },
+  {
+   "min_mentions": 10,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 1.0,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 0
   },
   {
    "min_mentions": 25,
@@ -399,6 +509,15 @@
   },
   {
    "min_mentions": 25,
+   "growth": 1.5,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 1.0,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
    "growth": 2,
    "min_sources": 2,
    "recall": 0.6666666666666666,
@@ -408,9 +527,27 @@
   },
   {
    "min_mentions": 25,
+   "growth": 2,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
+   "precision": 1.0,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
    "growth": 3,
    "min_sources": 2,
    "recall": 0.6666666666666666,
+   "precision": 1.0,
+   "median_lag_weeks": 0.0,
+   "false_positive_flags": 0
+  },
+  {
+   "min_mentions": 25,
+   "growth": 3,
+   "min_sources": 3,
+   "recall": 0.3333333333333333,
    "precision": 1.0,
    "median_lag_weeks": 0.0,
    "false_positive_flags": 0

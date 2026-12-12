@@ -53,7 +53,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
 <nav class="nav"><div><a class="brand" href="../">UPSTREAM</a><a class="link" href="https://github.com/abhiramiramadas/upstream">GitHub</a><a class="link" href="../data/alerts.xml">RSS</a><a class="btn" href="../app/">Open the dashboard</a></div></nav>
 <article>
 <h1>How UPSTREAM ranks trends, and how well it works</h1>
-<div class="meta">Methodology, evaluation and limitations · 6 min read</div>
+<div class="meta">Methodology, evaluation and limitations · 7 min read</div>
 <p>UPSTREAM says a technology is gaining attention and shows the posts, papers and repos behind
 that call. This page explains exactly how the call is made, tests it against technologies
 that really did take off, and lists what it can't tell you.</p>
@@ -151,12 +151,12 @@ minimum sources) to show the trade-off between catching more and flagging wrongl
 <a href="https://github.com/abhiramiramadas/upstream/issues/new?template=signal-feedback.yml" target="_blank" rel="noopener">open a signal report</a>.
 Every report is a test case for the next version of the rule.</p>
 <h2>Latest results</h2>
-<p>Sources: hn, github · weeks 2023-05-01 to 2025-07-28 (118 weeks) · live rule: ≥5 mentions, ≥2 source types, ≥2× the week before.
+<p>Sources: hn, arxiv, github · weeks 2023-05-01 to 2025-07-28 (118 weeks) · live rule: ≥5 mentions, ≥2 source types, ≥2× the week before.
 Method and limitations: this page.</p>
 <h2>Headline (live rule)</h2>
 <ul>
 <li><strong>Caught 12 of 12 breakouts</strong> (recall 100%) within ±4 weeks of launch; median lag 0.0 weeks.</li>
-<li><strong>19 false-positive flags</strong>: precision 49% (flags near a real launch ÷ all flags).</li>
+<li><strong>26 false-positive flags</strong>: precision 43% (flags near a real launch ÷ all flags).</li>
 <li>Established control terms were flagged in 0% of 1053 term-weeks.</li>
 <li>Missed: none.</li>
 </ul>
@@ -179,7 +179,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">2</td>
-<td>2 / – / 1</td>
+<td>2 / 1 / 1</td>
 </tr>
 <tr>
 <td>Mamba (selective state spaces)</td>
@@ -187,7 +187,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">1</td>
-<td>0 / – / 1</td>
+<td>0 / 1 / 1</td>
 </tr>
 <tr>
 <td>OpenAI Sora</td>
@@ -195,15 +195,15 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">1</td>
-<td>27 / – / 15</td>
+<td>27 / 0 / 15</td>
 </tr>
 <tr>
 <td>Google Gemma</td>
 <td>2024-02-19</td>
 <td>yes</td>
-<td style="text-align: right;">0</td>
-<td style="text-align: right;">1</td>
-<td>16 / – / 85</td>
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">2</td>
+<td>16 / 4 / 85</td>
 </tr>
 <tr>
 <td>Devin (Cognition)</td>
@@ -211,15 +211,15 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">1</td>
-<td>8 / – / 1</td>
+<td>8 / 0 / 1</td>
 </tr>
 <tr>
 <td>Llama 3</td>
 <td>2024-04-15</td>
 <td>yes</td>
-<td style="text-align: right;">-2</td>
-<td style="text-align: right;">2</td>
-<td>56 / – / 96</td>
+<td style="text-align: right;">-3</td>
+<td style="text-align: right;">3</td>
+<td>56 / 1 / 96</td>
 </tr>
 <tr>
 <td>Kolmogorov-Arnold Networks</td>
@@ -227,7 +227,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">1</td>
-<td>11 / – / 29</td>
+<td>11 / 1 / 29</td>
 </tr>
 <tr>
 <td>Model Context Protocol</td>
@@ -235,7 +235,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">1</td>
-<td>13 / – / 65</td>
+<td>13 / 0 / 65</td>
 </tr>
 <tr>
 <td>DeepSeek-R1</td>
@@ -243,7 +243,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">2</td>
-<td>42 / – / 123</td>
+<td>42 / 4 / 123</td>
 </tr>
 <tr>
 <td>Vibe coding</td>
@@ -251,7 +251,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">2</td>
-<td>0 / – / 4</td>
+<td>0 / 0 / 4</td>
 </tr>
 <tr>
 <td>Claude Code</td>
@@ -259,7 +259,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">-3</td>
 <td style="text-align: right;">3</td>
-<td>34 / – / 72</td>
+<td>34 / 0 / 72</td>
 </tr>
 <tr>
 <td>Agent2Agent (A2A) protocol</td>
@@ -267,7 +267,7 @@ Method and limitations: this page.</p>
 <td>yes</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">1</td>
-<td>4 / – / 18</td>
+<td>4 / 0 / 18</td>
 </tr>
 </tbody>
 </table>
@@ -320,12 +320,19 @@ Method and limitations: this page.</p>
 </table>
 <details><summary>Every false-positive flag</summary>
 
+- Google Gemma, week of 2023-05-29
+- Google Gemma, week of 2023-08-14
+- Google Gemma, week of 2023-10-23
+- Google Gemma, week of 2023-11-13
+- Google Gemma, week of 2024-01-15
 - Llama 3, week of 2023-07-17
 - Llama 3, week of 2023-09-25
+- Llama 3, week of 2023-10-09
 - Llama 3, week of 2024-01-29
-- Llama 3, week of 2024-02-26
+- Llama 3, week of 2024-02-12
 - Llama 3, week of 2024-03-11
 - DeepSeek-R1, week of 2024-11-18
+- DeepSeek-R1, week of 2024-12-02
 - Vibe coding, week of 2024-03-04
 - Claude Code, week of 2023-08-07
 - Claude Code, week of 2023-11-27
@@ -361,81 +368,162 @@ Method and limitations: this page.</p>
 <td style="text-align: right;">1.5×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">100%</td>
-<td style="text-align: right;">37%</td>
+<td style="text-align: right;">32%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">51</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">42%</td>
+<td style="text-align: right;">53%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">36%</td>
 <td style="text-align: right;">0.0</td>
 <td style="text-align: right;">39</td>
 </tr>
 <tr>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">2×</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">41%</td>
-<td style="text-align: right;">0.0</td>
-<td style="text-align: right;">30</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">42%</td>
+<td style="text-align: right;">62%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
 </tr>
 <tr>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">3×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">92%</td>
-<td style="text-align: right;">44%</td>
+<td style="text-align: right;">38%</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">22</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">42%</td>
+<td style="text-align: right;">67%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
 </tr>
 <tr>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">1.5×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">100%</td>
-<td style="text-align: right;">40%</td>
+<td style="text-align: right;">37%</td>
 <td style="text-align: right;">0.0</td>
-<td style="text-align: right;">28</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">54%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">6</td>
 </tr>
 <tr>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">2×</td>
 <td style="text-align: right;">2 <strong>(live)</strong></td>
 <td style="text-align: right;">100%</td>
-<td style="text-align: right;">49%</td>
+<td style="text-align: right;">43%</td>
 <td style="text-align: right;">0.0</td>
-<td style="text-align: right;">19</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">64%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">4</td>
 </tr>
 <tr>
 <td style="text-align: right;">5</td>
 <td style="text-align: right;">3×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">92%</td>
-<td style="text-align: right;">56%</td>
+<td style="text-align: right;">52%</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">11</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">71%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">2</td>
 </tr>
 <tr>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">1.5×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">83%</td>
-<td style="text-align: right;">58%</td>
+<td style="text-align: right;">57%</td>
 <td style="text-align: right;">0.0</td>
-<td style="text-align: right;">11</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">86%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">1</td>
 </tr>
 <tr>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">2×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">83%</td>
-<td style="text-align: right;">70%</td>
+<td style="text-align: right;">67%</td>
 <td style="text-align: right;">0.0</td>
-<td style="text-align: right;">6</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">86%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">1</td>
 </tr>
 <tr>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">3×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">75%</td>
-<td style="text-align: right;">86%</td>
+<td style="text-align: right;">80%</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr>
 <td style="text-align: right;">25</td>
@@ -448,6 +536,15 @@ Method and limitations: this page.</p>
 </tr>
 <tr>
 <td style="text-align: right;">25</td>
+<td style="text-align: right;">1.5×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
 <td style="text-align: right;">2×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">67%</td>
@@ -457,9 +554,27 @@ Method and limitations: this page.</p>
 </tr>
 <tr>
 <td style="text-align: right;">25</td>
+<td style="text-align: right;">2×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
 <td style="text-align: right;">3×</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">67%</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">3×</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33%</td>
 <td style="text-align: right;">100%</td>
 <td style="text-align: right;">0.0</td>
 <td style="text-align: right;">0</td>
