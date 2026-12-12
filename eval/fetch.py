@@ -71,7 +71,7 @@ def count_arxiv(q, wk):
     end = wk + timedelta(days=6)
     terms = " ".join(t if t in ("AND", "OR") else f"all:{t}" for t in re.findall(r'"[^"]+"|\S+', q))
     query = f"({terms}) AND submittedDate:[{wk:%Y%m%d}0000 TO {end:%Y%m%d}2359]"
-    url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({"search_query": query, "max_results": 0})
+    url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode({"search_query": query, "start": 0, "max_results": 1})
     text = get(url)
     time.sleep(3.1)                                   # arXiv API terms: one request every 3 seconds
     m = re.search(r"<opensearch:totalResults[^>]*>(\d+)<", text)
