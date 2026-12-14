@@ -1,11 +1,9 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Nano Banana,phrase,16,2,GitHub; Hacker News; RSS,nano; banana,"Misakago/langcore-live2d-studio — Zero-SDK WebGL2 Live2D Studio for LangCore (47-part Nano Banana 3 rig, Physics3, local ARKit 52 privacy face tracking, 5-language desktop & mobile UI + Agent Skill)",https://github.com/Misakago/langcore-live2d-studio
-2,Roman,phrase,12,1,Hacker News; RSS,nasa,NASA publishes first images from Roman Space Telescope,https://science.nasa.gov/mission/roman-space-telescope/first-images/
-3,GPT-6.3 Astra,phrase,10,0,GitHub; Hacker News; RSS,gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
+1,Nano Banana,phrase,11,0,GitHub; Hacker News; RSS,banana,"Misakago/langcore-live2d-studio — Zero-SDK WebGL2 Live2D Studio for LangCore (47-part Nano Banana 3 rig, Physics3, local ARKit 52 privacy face tracking, 5-language desktop & mobile UI + Agent Skill)",https://github.com/Misakago/langcore-live2d-studio
+2,GPT-6.3 Astra,phrase,11,0,GitHub; Hacker News; RSS,gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
+3,Roman,phrase,12,1,Hacker News; RSS,nasa,NASA publishes first images from Roman Space Telescope,https://science.nasa.gov/mission/roman-space-telescope/first-images/
 4,Megaspeed,phrase,9,1,Hacker News; RSS,,US charges 3 men with diverting Nvidia GPUs to sell to Megaspeed,https://techcrunch.com/2026/12/08/us-charges-three-men-with-diverting-nvidia-gpus-to-sell-to-megaspeed/
-5,DOJ,phrase,6,0,Hacker News; RSS,,DOJ Charges Exec Tied to Megaspeed with Smuggling Nvidia Chips,https://www.pbs.org/newshour/nation/chinese-ceo-working-on-behalf-of-megaspeed-diverted-nvidia-ai-chips-to-china-u-s-indictment-alleges
-6,IIS,phrase,6,0,GitHub; Hacker News,,"dinosn/CVE-2026-142748 — PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a stock IIS site; the injected VB.NET prints NEMESIIS-RCE: . Fixed in the 2026-12-08 .NET Framework updates. Standard library only, no command execution. Authorized testing only.",https://github.com/dinosn/CVE-2026-142748
-7,google s,phrase,6,1,Hacker News; RSS,,Google's 1.78B-line Lean proof of the symmetric q-stability conjecture,https://github.com/google-research/symmetric-q-stability-lean
-8,microsoft s,phrase,6,1,Hacker News; RSS,,Inside Nvidia and Microsoft's fight against open-weight AI rules,https://www.politico.com/news/2026/12/10/nvidia-microsoft-tech-execs-against-new-ai-rules-01203888
-9,merger,meaning,9,0,Hacker News; RSS,,Tesla and SpaceX end talks over merger,https://www.nbcnews.com/business/corporations/tesla-spacex-end-merger-talks-largest-deal-time-rcna613248
-10,Gaussian Splatting,meaning,7,2,Hugging Face; arXiv,,VoLoDSplat: Voxel-based Hierarchical Feed-forward Gaussian Splatting,https://arxiv.org/abs/2612.10951
+5,IIS,phrase,6,0,GitHub; Hacker News,,"dinosn/CVE-2026-142748 — PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a stock IIS site; the injected VB.NET prints NEMESIIS-RCE: . Fixed in the 2026-12-08 .NET Framework updates. Standard library only, no command execution. Authorized testing only.",https://github.com/dinosn/CVE-2026-142748
+6,google s,phrase,6,1,Hacker News; RSS,,Google's 1.78B-line Lean proof of the symmetric q-stability conjecture,https://github.com/google-research/symmetric-q-stability-lean
+7,microsoft s,phrase,6,1,Hacker News; RSS,,Show HN: Lightweight glTF Exports of Microsoft's Rocketbox Avatars for Three.js,https://github.com/ch-bas/rocketbox-threejs
+8,voice agent,meaning,7,0,Hacker News; arXiv,,Cekura Bench: Benchmarking Realtime Voice Agents Under Cue-Anchored Perturbations,https://arxiv.org/abs/2612.12131
