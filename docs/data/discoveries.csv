@@ -1,9 +1,8 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Nano Banana,phrase,11,0,GitHub; Hacker News; RSS,banana,"Misakago/langcore-live2d-studio — Zero-SDK WebGL2 Live2D Studio for LangCore (47-part Nano Banana 3 rig, Physics3, local ARKit 52 privacy face tracking, 5-language desktop & mobile UI + Agent Skill)",https://github.com/Misakago/langcore-live2d-studio
-2,GPT-6.3 Astra,phrase,11,0,GitHub; Hacker News; RSS,gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
-3,Roman,phrase,12,1,Hacker News; RSS,nasa,NASA publishes first images from Roman Space Telescope,https://science.nasa.gov/mission/roman-space-telescope/first-images/
-4,Megaspeed,phrase,9,1,Hacker News; RSS,,US charges 3 men with diverting Nvidia GPUs to sell to Megaspeed,https://techcrunch.com/2026/12/08/us-charges-three-men-with-diverting-nvidia-gpus-to-sell-to-megaspeed/
+1,GPT-6.3 Astra,phrase,17,1,GitHub; Hacker News; RSS,astra; gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
+2,Nano Banana,phrase,11,0,GitHub; Hacker News; RSS,banana,"Misakago/langcore-live2d-studio — Zero-SDK WebGL2 Live2D Studio for LangCore (47-part Nano Banana 3 rig, Physics3, local ARKit 52 privacy face tracking, 5-language desktop & mobile UI + Agent Skill)",https://github.com/Misakago/langcore-live2d-studio
+3,Central,phrase,7,0,Hacker News; arXiv,,The Central Nervous System Minefield and AI Drug Development,https://www.science.org/content/blog-post/central-nervous-system-minefield
+4,microsoft s,phrase,7,1,Hacker News; RSS,,Show HN: Lightweight glTF Exports of Microsoft's Rocketbox Avatars for Three.js,https://github.com/ch-bas/rocketbox-threejs
 5,IIS,phrase,6,0,GitHub; Hacker News,,"dinosn/CVE-2026-142748 — PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a stock IIS site; the injected VB.NET prints NEMESIIS-RCE: . Fixed in the 2026-12-08 .NET Framework updates. Standard library only, no command execution. Authorized testing only.",https://github.com/dinosn/CVE-2026-142748
-6,google s,phrase,6,1,Hacker News; RSS,,Google's 1.78B-line Lean proof of the symmetric q-stability conjecture,https://github.com/google-research/symmetric-q-stability-lean
-7,microsoft s,phrase,6,1,Hacker News; RSS,,Show HN: Lightweight glTF Exports of Microsoft's Rocketbox Avatars for Three.js,https://github.com/ch-bas/rocketbox-threejs
-8,voice agent,meaning,7,0,Hacker News; arXiv,,Cekura Bench: Benchmarking Realtime Voice Agents Under Cue-Anchored Perturbations,https://arxiv.org/abs/2612.12131
+6,Weight-Space Programming,phrase,6,1,Hugging Face; arXiv,,MSP: From Weight-Space Programming to Model-Space Programming for Zero-Gradient Repair of Foundation Models,https://arxiv.org/abs/2612.20369
+7,Looped Language,meaning,7,3,Hacker News; Hugging Face; arXiv,,Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model,https://arxiv.org/abs/2612.14712
