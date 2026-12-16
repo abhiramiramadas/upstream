@@ -1,9 +1,7 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,GPT-6.3 Astra,phrase,20,0,GitHub; Hacker News; RSS,astra; gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
-2,Muse,phrase,16,2,GitHub; Hacker News; RSS,,zhenbai123/GPT-code-video-skills — GPT代码生成视频技能包（GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 都适用）— 支持反推视频提示词与逆向拆解（融合 rea-video 源码），全量整合 662 个开源 AI 纯代码视频技能、10 大分类手册与零依赖本地脚本,https://github.com/zhenbai123/GPT-code-video-skills
-3,Skydive,phrase,10,0,GitHub; Hacker News; RSS,,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
-4,Weight-Space Programming,phrase,9,1,Hugging Face; arXiv,,MSP: From Weight-Space Programming to Model-Space Programming for Zero-Gradient Repair of Foundation Models,https://arxiv.org/abs/2612.20369
+1,GPT-6.3 Astra,phrase,23,0,GitHub; Hacker News; RSS,astra; gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
+2,Skydive,phrase,10,0,GitHub; Hacker News; RSS,,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
+3,Rights,phrase,7,0,Hacker News; arXiv,,Humans Have Rights. Machines Do Not,https://spectrum.ieee.org/human-vs-machine-rights
+4,Weight-Space Programming,phrase,8,2,Hugging Face; arXiv,,MSP: From Weight-Space Programming to Model-Space Programming for Zero-Gradient Repair of Foundation Models,https://arxiv.org/abs/2612.20369
 5,microsoft s,phrase,7,1,Hacker News; RSS,,Show HN: Lightweight glTF Exports of Microsoft's Rocketbox Avatars for Three.js,https://github.com/ch-bas/rocketbox-threejs
-6,Language,meaning,15,5,Hacker News; arXiv,,Recursive Self-Improvement of Large Language Models: A Meta-Analysis,https://arxiv.org/abs/2612.14864
-7,Hallucination,meaning,10,3,Hugging Face; arXiv,,CaL-VCD: Candidate-Aware Localized Visual Contrastive Decoding for Hallucination Mitigation,https://arxiv.org/abs/2612.16828
-8,Anomaly Detection,meaning,8,3,Hugging Face; arXiv,,Normal Is Relative: Time-Series Anomaly Detection as In-Context Comparison,https://arxiv.org/abs/2612.20787
+6,Anomaly Detection,meaning,8,3,Hugging Face; arXiv,,Normal Is Relative: Time-Series Anomaly Detection as In-Context Comparison,https://arxiv.org/abs/2612.20787
