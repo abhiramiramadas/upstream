@@ -1,7 +1,7 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,GPT-6.3 Astra,phrase,23,0,GitHub; Hacker News; RSS,astra; gpt-6.3,GPT-6.3 Astra,https://openai.com/index/introducing-gpt-6-3-astra/
-2,Skydive,phrase,10,0,GitHub; Hacker News; RSS,,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
+1,GPT-6.3 Astra,phrase,24,0,GitHub; Hacker News; RSS; arXiv,astra; gpt-6.3,"saadkamal/opensky — An experimental open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text. I built Opensky with GPT-6.3 Astra in Codex.",https://github.com/saadkamal/opensky
+2,OpenAI Skydive,phrase,12,0,GitHub; Hacker News; RSS; arXiv,skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
 3,Rights,phrase,7,0,Hacker News; arXiv,,Humans Have Rights. Machines Do Not,https://spectrum.ieee.org/human-vs-machine-rights
-4,Weight-Space Programming,phrase,8,2,Hugging Face; arXiv,,MSP: From Weight-Space Programming to Model-Space Programming for Zero-Gradient Repair of Foundation Models,https://arxiv.org/abs/2612.20369
-5,microsoft s,phrase,7,1,Hacker News; RSS,,Show HN: Lightweight glTF Exports of Microsoft's Rocketbox Avatars for Three.js,https://github.com/ch-bas/rocketbox-threejs
-6,Anomaly Detection,meaning,8,3,Hugging Face; arXiv,,Normal Is Relative: Time-Series Anomaly Detection as In-Context Comparison,https://arxiv.org/abs/2612.20787
+4,microsoft s,phrase,7,1,Hacker News; RSS,,Show HN: Lightweight glTF Exports of Microsoft's Rocketbox Avatars for Three.js,https://github.com/ch-bas/rocketbox-threejs
+5,Friends,phrase,6,0,Hacker News; RSS; arXiv,,Internet Friends,https://xkcd.com/3338/
+6,Anomaly Detection,meaning,9,3,Hugging Face; arXiv,,SAFE: Enhancing Time Series Anomaly Detection with Spectral-Anchor Guided Flow Matching,https://arxiv.org/abs/2612.16613
