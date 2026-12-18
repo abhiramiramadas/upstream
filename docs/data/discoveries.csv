@@ -1,7 +1,8 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,GPT-6.3 Astra,phrase,24,1,GitHub; Hacker News; RSS; arXiv,astra; gpt-6.3,"saadkamal/opensky — An experimental open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text. I built Opensky with GPT-6.3 Astra in Codex.",https://github.com/saadkamal/opensky
-2,open-source alternative,phrase,14,1,GitHub; Hacker News; RSS; arXiv,skydive; openai skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
+1,GPT-6.3 Astra,phrase,28,4,GitHub; Hacker News; RSS; arXiv,astra; gpt-6.3,"saadkamal/opensky — An experimental open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text. I built Opensky with GPT-6.3 Astra in Codex.",https://github.com/saadkamal/opensky
+2,open-source alternative,phrase,16,0,GitHub; Hacker News; RSS; arXiv,skydive; openai skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
 3,Friends,phrase,9,0,Hacker News; RSS; arXiv,,Reflections on xkcd's “Internet Friends”,https://www.standingpad.org/posts/2026/12/reflections-on-xkcd-s-internet-friends/
-4,third-party,phrase,6,0,Hacker News; arXiv,,Ryanair says third-party data breach affected about 500k customers' personal,https://www.reuters.com/legal/litigation/ryanair-says-third-party-data-breach-affected-about-500000-customers-personal-2026-12-11/
+4,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
 5,Visual Reasoning,phrase,6,1,Hugging Face; arXiv,,"Visual Reasoning in Foundation Models: A Unified Decision-Theoretic Framework, Empirical Analysis, and Research Roadmap",https://arxiv.org/abs/2612.20089
-6,Addictive Design,meaning,6,0,Hacker News; RSS,,Europe Fines TikTok Record €1.9B for Addictive Design,https://www.bloomberg.com/news/articles/2026-12-17/europe-fines-tiktok-record-1-9-billion-for-addictive-design
+6,Language,meaning,17,8,Hacker News; Hugging Face; arXiv,,Finite-Sample Inference for Pass@k Differences on Fixed Language Model Benchmarks,https://arxiv.org/abs/2612.28138
+7,recursive self-improvement,meaning,9,2,Hugging Face; arXiv,,Recurva: Explicit Recursive Self-Improvement via Nested Loops,https://arxiv.org/abs/2612.29132
