@@ -1,8 +1,7 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,GPT-6.3 Astra,phrase,29,2,GitHub; Hacker News; RSS; arXiv,astra; gpt-6.3,"saadkamal/opensky — An experimental open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text. I built Opensky with GPT-6.3 Astra in Codex.",https://github.com/saadkamal/opensky
+1,GPT-6.3 Astra,phrase,29,3,GitHub; Hacker News; RSS; arXiv,astra; gpt-6.3,"saadkamal/opensky — An experimental open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text. I built Opensky with GPT-6.3 Astra in Codex.",https://github.com/saadkamal/opensky
 2,open-source alternative,phrase,19,0,GitHub; Hacker News; RSS; arXiv,skydive; openai skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
-3,Friends,phrase,9,0,Hacker News; RSS; arXiv,,Reflections on xkcd's “Internet Friends”,https://www.standingpad.org/posts/2026/12/reflections-on-xkcd-s-internet-friends/
+3,GPT,phrase,9,1,GitHub; Hacker News; arXiv,,zhenbai123/GPT-code-video-skills — GPT代码生成视频技能包（GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 都适用）— 支持反推视频提示词与逆向拆解（融合 rea-video 源码），全量整合 662 个开源 AI 纯代码视频技能、10 大分类手册与零依赖本地脚本,https://github.com/zhenbai123/GPT-code-video-skills
 4,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
-5,Earth Observation,phrase,6,1,Hugging Face; arXiv,,Rethinking Semantic Segmentation Strategies for Earth Observation Foundation Models,https://arxiv.org/abs/2612.24482
-6,Visual Reasoning,phrase,6,1,Hugging Face; arXiv,,"Visual Reasoning in Foundation Models: A Unified Decision-Theoretic Framework, Empirical Analysis, and Research Roadmap",https://arxiv.org/abs/2612.20089
-7,Language,meaning,17,8,Hacker News; Hugging Face; arXiv,,Finite-Sample Inference for Pass@k Differences on Fixed Language Model Benchmarks,https://arxiv.org/abs/2612.28138
+5,Visual Reasoning,phrase,6,1,Hugging Face; arXiv,,"Visual Reasoning in Foundation Models: A Unified Decision-Theoretic Framework, Empirical Analysis, and Research Roadmap",https://arxiv.org/abs/2612.20089
+6,compression,meaning,8,3,Hacker News; arXiv,,FlexNM: Adaptive Sparse Planes for Semi-structured LLM Compression,https://arxiv.org/abs/2612.28182
