@@ -75,7 +75,9 @@ jobs:
           cp "$HISTORY" history.json
           cp "$ITEMS_CSV" items.csv
           printf 'Rolling item archive and daily topic history for UPSTREAM, written by\n.github/workflows/collect.yml. Replaced on every run; not meant to be edited.\n' > README.md
-          git add items.json history.json items.csv README.md
+          # Data only: tell Vercel never to try to deploy this branch.
+          printf '{ "git": { "deploymentEnabled": false } }\n' > vercel.json
+          git add items.json history.json items.csv README.md vercel.json
           git commit -qm "Rolling archive"
           git push -f origin HEAD:upstream-data
       - name: Commit snapshot
