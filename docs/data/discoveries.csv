@@ -1,5 +1,6 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,open-source alternative,phrase,19,0,GitHub; Hacker News; RSS; arXiv,skydive; openai skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
+1,open-source alternative,phrase,20,0,GitHub; Hacker News; RSS; arXiv,skydive; openai skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
 2,GPT,phrase,9,1,GitHub; Hacker News; arXiv,,zhenbai123/GPT-code-video-skills — GPT代码生成视频技能包（GPT、Claude、Gemini、Muse、豆包、千问、MiniMax 都适用）— 支持反推视频提示词与逆向拆解（融合 rea-video 源码），全量整合 662 个开源 AI 纯代码视频技能、10 大分类手册与零依赖本地脚本,https://github.com/zhenbai123/GPT-code-video-skills
 3,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
-4,compression,meaning,8,3,Hacker News; arXiv,,FlexNM: Adaptive Sparse Planes for Semi-structured LLM Compression,https://arxiv.org/abs/2612.28182
+4,MacBook,phrase,6,0,GitHub; Hacker News; RSS,,"naklecha/caramel-2 — Caramel-2, a voice model that runs on your MacBook",https://github.com/naklecha/caramel-2
+5,compression,meaning,8,3,Hacker News; arXiv,,FlexNM: Adaptive Sparse Planes for Semi-structured LLM Compression,https://arxiv.org/abs/2612.28182
