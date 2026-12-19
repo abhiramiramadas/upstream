@@ -187,3 +187,9 @@ The 54 tests use recorded-shape fixtures for every source, so they run offline. 
 - **Model-written explanations depend on a free API quota.** Uncited sentences are rejected, but a model can still summarise evidence badly. Without a key, a plain evidence summary is shown, labelled as such.
 - **Nearest-neighbour search.** Exact search (one matrix multiply) is faster than the from-scratch HNSW index at today's size, because queries are batched and the index would be rebuilt every run, so HNSW only takes over past 200,000 labelled items. See [the benchmark](benchmarks/README.md).
 - If the API and the snapshot are both unavailable, the dashboard falls back to clearly labelled sample data.
+
+## What I learned
+
+**A frontend and a backend are two programs that talk through an API.** This was my first project split into two halves: a React dashboard and a Python FastAPI server, joined by an API that returns JSON. FastAPI even writes interactive docs for its own endpoints at `/docs`. The other lesson is in the project's own essay: real data breaks assumptions, so a trend claim has to show its evidence.
+
+More on [View Source](https://abhiramiramadas.github.io/view-source/projects/upstream.html), where I explain the tech behind my projects in plain words.
