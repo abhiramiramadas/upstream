@@ -1,6 +1,7 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,open-source alternative,phrase,22,1,GitHub; Hacker News; RSS; arXiv,skydive; openai skydive,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
-2,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
-3,Rattle,phrase,6,0,GitHub; Hacker News,,Anthropic's Rattle Language,https://github.com/anthropics/rattle
-4,Generative Recommendation,meaning,6,2,Hacker News; arXiv,,Generative Recommendation Is Not Language Processing: Decoupling Item Sequences from Discrete Tokens in Generative Retrieval,https://arxiv.org/abs/2612.29693
-5,Agent,meaning,6,2,Hacker News; arXiv,,"Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents",https://arxiv.org/abs/2612.28038
+1,Skydive,phrase,26,4,GitHub; Hacker News; RSS; arXiv,openai skydive; webrtc,Freefall – Open-source alternative to OpenAI Skydive,https://github.com/walidboulanouar/freefall
+2,s Archive,phrase,15,0,GitHub; Hacker News,anna,The End of Anna's Archive,https://annas-archive.gl/
+3,Rattle,phrase,9,0,GitHub; Hacker News,,Anthropic's Rattle Language,https://github.com/anthropics/rattle
+4,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
+5,full-duplex,meaning,6,0,GitHub; Hacker News; arXiv,,Show HN: Cuddle-1 – A full-duplex speech model with memory encoded in audio,https://taicu.org/cuddle
+6,Generative Recommendation,meaning,6,2,Hacker News; arXiv,,Generative Recommendation Is Not Language Processing: Decoupling Item Sequences from Discrete Tokens in Generative Retrieval,https://arxiv.org/abs/2612.29693
