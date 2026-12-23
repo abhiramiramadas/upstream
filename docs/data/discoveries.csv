@@ -1,11 +1,13 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,s Archive,phrase,16,0,GitHub; Hacker News,anna,The End of Anna's Archive,https://annas-archive.gl/
-2,full-duplex,phrase,15,1,GitHub; Hacker News; Hugging Face; arXiv,,GPT‑Live‑1.2 with full-duplex video,https://openai.com/index/introducing-gpt-live-1-2/
-3,anthropic s,phrase,22,4,GitHub; Hacker News,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
-4,Claude Opus,phrase,14,1,GitHub; Hacker News,opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
-5,JavaScript,phrase,9,0,GitHub; Hacker News; arXiv,,openai/jillclimb — Experimental JavaScript engine written in 100% safe Rust without external dependencies. Supports versioned state snapshots.,https://github.com/openai/jillclimb
-6,Starship,phrase,9,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
-7,French,phrase,8,0,Hacker News; arXiv,,French Bill: 5 Years in Prison for Using Privacy Coins,https://reclaimthenet.org/france-privacy-coin-ban-monero-mixers-bill
-8,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
-9,language,meaning,8,3,Hugging Face; arXiv,,Usersonas: How Language Models Hold and Use Information About the User,https://arxiv.org/abs/2612.29034
-10,Generative Recommendation,meaning,6,2,Hacker News; Hugging Face; arXiv,,Generative Recommendation Is Not Language Processing: Decoupling Item Sequences from Discrete Tokens in Generative Retrieval,https://arxiv.org/abs/2612.29693
+1,anthropic s,phrase,24,4,GitHub; Hacker News; RSS,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
+2,Claude Opus,phrase,14,1,GitHub; Hacker News,opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
+3,s Archive,phrase,13,3,GitHub; Hacker News,,Swarmholler: Search Anna's Archive and other book and paper catalogs offline,https://github.com/emberian/swarmholler
+4,Starship,phrase,9,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
+5,French,phrase,8,0,Hacker News; arXiv,,French Bill: 5 Years in Prison for Using Privacy Coins,https://reclaimthenet.org/france-privacy-coin-ban-monero-mixers-bill
+6,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
+7,Embodied Navigation,phrase,6,0,Hugging Face; arXiv,,WorldWalker: Embodied Navigation as a Subtask for General-Purpose Agents,https://arxiv.org/abs/2612.30215
+8,Elon Musk,phrase,6,1,Hacker News; RSS,,Elon Musk donation to Trump accounts could top $20B,https://www.ft.com/content/f3c17260-3955-4ae3-96f8-0a94ab97c3f8
+9,Language,meaning,23,9,GitHub; Hacker News; arXiv,,tetherto/qvac-grid — High-performance inference engine for large language models,https://github.com/tetherto/qvac-grid
+10,Reasoning,meaning,12,5,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
+11,On-Policy Distillation,meaning,9,3,Hugging Face; arXiv,,SelfSCRIBE: Self-Distillation Policy Optimization from Verified Teacher Rollouts,https://arxiv.org/abs/2612.34439
+12,full-duplex,meaning,7,1,GitHub; Hacker News; arXiv,,Duplex-Qwen3-4B: A Full-Duplex Language Model That Listens While It Speaks,https://arxiv.org/abs/2612.28729
