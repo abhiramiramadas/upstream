@@ -1,10 +1,12 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,s Archive,phrase,15,0,GitHub; Hacker News,anna,The End of Anna's Archive,https://annas-archive.gl/
-2,anthropic s,phrase,19,3,GitHub; Hacker News,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
-3,JavaScript,phrase,8,0,GitHub; Hacker News; arXiv,,openai/jillclimb — Experimental JavaScript engine written in 100% safe Rust without external dependencies. Supports versioned state snapshots.,https://github.com/openai/jillclimb
-4,French,phrase,7,0,Hacker News; arXiv,,European Parliament ditches Google for French search firm over privacy concerns,https://www.politico.eu/article/european-parliament-ditches-google-for-french-search-engine/
-5,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
-6,Self-Improvement,meaning,15,4,Hacker News; arXiv,,"Understanding the ""Recursive"" in Recursive Self-Improvement: Lessons from Automated Kernel Optimization",https://arxiv.org/abs/2612.33075
-7,full-duplex,meaning,6,1,GitHub; Hacker News; arXiv,,Show HN: Cuddle-1 – A full-duplex speech model with memory encoded in audio,https://taicu.org/cuddle
-8,Generative Recommendation,meaning,6,1,Hacker News; arXiv,,Generative Recommendation Is Not Language Processing: Decoupling Item Sequences from Discrete Tokens in Generative Retrieval,https://arxiv.org/abs/2612.29693
-9,language,meaning,7,3,Hugging Face; arXiv,,Usersonas: How Language Models Hold and Use Information About the User,https://arxiv.org/abs/2612.29034
+1,Claude Opus,phrase,20,3,GitHub; Hacker News; RSS,opus; opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
+2,s Archive,phrase,15,0,GitHub; Hacker News,anna,The End of Anna's Archive,https://annas-archive.gl/
+3,anthropic s,phrase,21,3,GitHub; Hacker News,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
+4,full-duplex,phrase,15,2,GitHub; Hacker News; Hugging Face; arXiv,,GPT‑Live‑1.2 with full-duplex video,https://openai.com/index/introducing-gpt-live-1-2/
+5,JavaScript,phrase,9,0,GitHub; Hacker News; arXiv,,openai/jillclimb — Experimental JavaScript engine written in 100% safe Rust without external dependencies. Supports versioned state snapshots.,https://github.com/openai/jillclimb
+6,French,phrase,7,0,Hacker News; arXiv,,European Parliament ditches Google for French search firm over privacy concerns,https://www.politico.eu/article/european-parliament-ditches-google-for-french-search-engine/
+7,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
+8,Self-Improvement,meaning,14,3,Hacker News; arXiv,,Learning Dynamics for Feedback-Aware Recursive Self-Improvement,https://arxiv.org/abs/2612.30693
+9,On-Policy Distillation,meaning,8,3,Hugging Face; arXiv,,SelfSCRIBE: Self-Distillation Policy Optimization from Verified Teacher Rollouts,https://arxiv.org/abs/2612.34439
+10,language,meaning,8,3,Hugging Face; arXiv,,Usersonas: How Language Models Hold and Use Information About the User,https://arxiv.org/abs/2612.29034
+11,Generative Recommendation,meaning,6,2,Hacker News; Hugging Face; arXiv,,Generative Recommendation Is Not Language Processing: Decoupling Item Sequences from Discrete Tokens in Generative Retrieval,https://arxiv.org/abs/2612.29693
