@@ -1,15 +1,11 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
 1,Claude Opus,phrase,16,1,GitHub; Hacker News,opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
-2,Mathematics,phrase,15,1,Hacker News; RSS; arXiv,,I am not afraid for the future of mathematics,https://terrytao.wordpress.com/2026/12/20/ai-and-the-infinite-beach-of-mathematics/
-3,anthropic s,phrase,24,5,GitHub; Hacker News; RSS,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
-4,Starship,phrase,9,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
-5,French,phrase,8,0,Hacker News; arXiv,,French Bill: 5 Years in Prison for Using Privacy Coins,https://reclaimthenet.org/france-privacy-coin-ban-monero-mixers-bill
-6,addictive design,phrase,6,0,Hacker News; RSS,,TikTok Fined a Record $2B in Europe over 'Addictive Design',https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
-7,OpenWrt,phrase,6,0,GitHub; Hacker News,,OpenWrt 25.12.7 fixes critical vulnerability,https://lwn.net/Articles/1115634/
-8,Elon Musk,phrase,6,1,Hacker News; RSS,,Elon Musk donation to Trump accounts could top $20B,https://www.ft.com/content/f3c17260-3955-4ae3-96f8-0a94ab97c3f8
-9,Language,meaning,24,10,GitHub; Hacker News; arXiv,,tetherto/qvac-grid — High-performance inference engine for large language models,https://github.com/tetherto/qvac-grid
-10,reasoning,meaning,15,1,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
-11,Agent,meaning,9,1,Hacker News; arXiv,,ProvMem: An Authority-to-Commit Monitor for Persistent-Memory LLM Agents,https://arxiv.org/abs/2612.31089
-12,On-Policy Distillation,meaning,9,2,Hugging Face; arXiv,,SelfSCRIBE: Self-Distillation Policy Optimization from Verified Teacher Rollouts,https://arxiv.org/abs/2612.34439
-13,Full-Duplex,meaning,7,1,Hacker News; Hugging Face; arXiv,,DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use,https://arxiv.org/abs/2612.32416
-14,Generative Recommendation,meaning,6,1,Hacker News; Hugging Face; arXiv,,Exploiting Complementary Item Information for Generative Recommendation,https://arxiv.org/abs/2612.35385
+2,anthropic s,phrase,24,5,GitHub; Hacker News; RSS,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
+3,Starship,phrase,10,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
+4,Elon Musk,phrase,9,1,Hacker News; RSS,musk,Elon Musk donation to Trump accounts could top $20B,https://www.ft.com/content/f3c17260-3955-4ae3-96f8-0a94ab97c3f8
+5,OpenWrt,phrase,6,0,GitHub; Hacker News,,imetn/homelab-os — OpenWrt 家用网关控制台 / A self-hosted console for OpenWrt home gateways,https://github.com/imetn/homelab-os
+6,reasoning,meaning,14,2,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
+7,glasse,meaning,6,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
+8,On-Policy Distillation,meaning,8,3,Hugging Face; arXiv,,SelfSCRIBE: Self-Distillation Policy Optimization from Verified Teacher Rollouts,https://arxiv.org/abs/2612.34439
+9,Generative Recommendation,meaning,6,1,Hacker News; Hugging Face; arXiv,,Exploiting Complementary Item Information for Generative Recommendation,https://arxiv.org/abs/2612.35385
+10,Full-Duplex,meaning,6,2,Hacker News; Hugging Face; arXiv,,DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use,https://arxiv.org/abs/2612.32416
