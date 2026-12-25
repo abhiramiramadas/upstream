@@ -1,13 +1,12 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Opus 5.6,phrase,24,3,GitHub; Hacker News; RSS,opus; claude opus,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
-2,anthropic s,phrase,24,4,GitHub; Hacker News; RSS,rattle,Anthropic's Rattle Language,https://github.com/anthropics/rattle
+1,Opus 5.6,phrase,26,3,GitHub; Hacker News; RSS,opus; claude opus,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
+2,Rattle,phrase,11,1,GitHub; Hacker News,,"RitOnchain/opentick — Open-source TradingView alternative in one native binary, written in Anthropic's Rattle. 130 KB UI, ~8 MB RAM, 0 dependencies. No signup, no API keys.",https://github.com/RitOnchain/opentick
 3,Starship,phrase,10,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
-4,Elon Musk,phrase,9,1,Hacker News; RSS,musk,Elon Musk donation to Trump accounts could top $20B,https://www.ft.com/content/f3c17260-3955-4ae3-96f8-0a94ab97c3f8
+4,Altman,phrase,6,0,Hacker News; RSS,,Sam Altman Calls for Federal AI Agency as Models Surpass Human Intelligence,https://twitter.com/sama/status/2135841878721589325
 5,OpenWrt,phrase,6,0,GitHub; Hacker News,,imetn/homelab-os — OpenWrt 家用网关控制台 / A self-hosted console for OpenWrt home gateways,https://github.com/imetn/homelab-os
-6,Secrets,phrase,6,0,Hacker News; arXiv,,The CIA Station in Mexico: The Last JFK Assassination Records Secrets,https://nsarchive.gwu.edu/briefing-book/intelligence-mexico/2026-10-01/cia-station-mexico-last-jfk-assassination-records
-7,reasoning,meaning,16,2,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
-8,glasse,meaning,6,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
+6,reasoning,meaning,13,5,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
+7,glasse,meaning,6,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
+8,Anthropic,meaning,6,0,Hacker News; RSS,,Is Anthropic restricting AI research for safety — or to ‘kneecap’ its competitors?,https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/
 9,memory,meaning,9,4,Hacker News; arXiv,,Memory Is Not Permission: Guarding Tool Calls Driven by Agent Long-term Memory,https://arxiv.org/abs/2612.40629
-10,On-Policy Distillation,meaning,8,3,Hugging Face; arXiv,,SelfSCRIBE: Self-Distillation Policy Optimization from Verified Teacher Rollouts,https://arxiv.org/abs/2612.34439
-11,Judge,meaning,7,3,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
-12,Full-Duplex,meaning,7,3,Hacker News; Hugging Face; arXiv,,DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use,https://arxiv.org/abs/2612.32416
+10,Judge,meaning,7,3,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
+11,On-Policy Distillation,meaning,7,3,Hugging Face; arXiv,,SelfSCRIBE: Self-Distillation Policy Optimization from Verified Teacher Rollouts,https://arxiv.org/abs/2612.34439
