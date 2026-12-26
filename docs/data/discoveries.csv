@@ -1,9 +1,12 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Claude Opus,phrase,28,3,GitHub; Hacker News; RSS,opus; opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
-2,Starship,phrase,10,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
-3,reasoning,meaning,13,5,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
-4,anthropic s,meaning,7,0,Hacker News; RSS,,Is Anthropic restricting AI research for safety — or to ‘kneecap’ its competitors?,https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/
-5,glasse,meaning,6,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
-6,Full-Duplex,meaning,6,1,Hugging Face; arXiv,,MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction,https://arxiv.org/abs/2612.35593
-7,Judge,meaning,7,3,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
-8,memory,meaning,7,3,Hacker News; arXiv,,Memory Is Not Permission: Guarding Tool Calls Driven by Agent Long-term Memory,https://arxiv.org/abs/2612.40629
+1,Claude Opus,phrase,29,3,GitHub; Hacker News; RSS,opus; opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
+2,Elon Musk,phrase,10,1,Hacker News; RSS,musk,The impact of Elon Musk's aid cuts is beginning to emerge,https://www.theguardian.com/commentisfree/2026/dec/23/elon-musk-usaid-cuts-deaths-accountable
+3,Starship,phrase,10,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
+4,Altman,phrase,6,0,Hacker News; RSS,,Sam Altman Calls for Federal AI Agency as Models Surpass Human Intelligence,https://twitter.com/sama/status/2135841878721589325
+5,NASA,phrase,6,0,Hacker News; RSS,,NASA schedules emergency spacewalks for space station due to thermal issue,https://arstechnica.com/space/2026/12/nasa-schedules-emergency-spacewalks-for-space-station-due-to-thermal-issue/
+6,reasoning,meaning,13,5,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
+7,anthropic s,meaning,7,0,Hacker News; RSS,,Is Anthropic restricting AI research for safety — or to ‘kneecap’ its competitors?,https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/
+8,glasse,meaning,6,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
+9,Full-Duplex,meaning,6,1,Hugging Face; arXiv,,MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction,https://arxiv.org/abs/2612.35593
+10,Judge,meaning,7,3,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
+11,memory,meaning,7,3,Hacker News; arXiv,,Memory Is Not Permission: Guarding Tool Calls Driven by Agent Long-term Memory,https://arxiv.org/abs/2612.40629
