@@ -1,8 +1,8 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
 1,Claude Opus,phrase,31,3,GitHub; Hacker News; RSS,opus; opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
-2,Starship,phrase,10,0,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
-3,Altman,phrase,6,0,Hacker News; RSS,,Sam Altman's $30M doomsday prep compound as he prepares for the end times,https://nypost.com/2026/12/21/us-news/openai-ceo-sam-altman-spends-30m-on-sprawling-napa-valley-compound-with-doomsday-bunker/
-4,NASA,phrase,6,0,Hacker News; RSS,,NASA schedules emergency spacewalks for space station due to thermal issue,https://arstechnica.com/space/2026/12/nasa-schedules-emergency-spacewalks-for-space-station-due-to-thermal-issue/
+2,Starship,phrase,9,1,Hacker News; RSS,,Starship Caught,https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt
+3,Sam Altman,phrase,7,0,Hacker News; RSS,altman,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
+4,NASA,phrase,7,0,Hacker News; RSS,,NASA schedules emergency spacewalks for space station due to thermal issue,https://arstechnica.com/space/2026/12/nasa-schedules-emergency-spacewalks-for-space-station-due-to-thermal-issue/
 5,reasoning,meaning,13,5,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
 6,glasse,meaning,7,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
-7,Judge,meaning,7,2,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
+7,Judge,meaning,6,2,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
