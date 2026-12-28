@@ -5,4 +5,4 @@ rank,term,found_by,mentions_this_week,previous_week,sources,related,example_titl
 4,NASA,phrase,7,0,Hacker News; RSS,,NASA schedules emergency spacewalks for space station due to thermal issue,https://arstechnica.com/space/2026/12/nasa-schedules-emergency-spacewalks-for-space-station-due-to-thermal-issue/
 5,reasoning,meaning,13,5,Hugging Face; arXiv,,"Break the Chain, Gain a Margin: A Theory of Multi-Step Reasoning in LLMs",https://arxiv.org/abs/2612.36729
 6,glasse,meaning,7,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
-7,Judge,meaning,6,2,Hugging Face; arXiv,,Auditing LLM-as-a-Judge Biases in Decision Models,https://arxiv.org/abs/2612.41429
+7,gradient descent,meaning,6,0,Hacker News; arXiv,,Quantitative limits of tensor programs for backward passes and gradient descent,https://arxiv.org/abs/2612.37191
