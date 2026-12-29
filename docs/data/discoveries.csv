@@ -1,4 +1,5 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Claude Opus,phrase,20,5,GitHub; Hacker News,opus 5.6,Opus 5.6 can't write a tokenizer,https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1
-2,Sam Altman,phrase,7,0,Hacker News; RSS,altman,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
+1,Japanese,phrase,9,1,Hacker News; arXiv,,Sinclair's Mysterious Japanese Laptop,https://nemanjatrifunovic.substack.com/p/sinclairs-mysterious-japanese-laptop
+2,Sam Altman,phrase,7,0,Hacker News; RSS,altman; sam,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
 3,glasse,meaning,7,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
+4,tensor geometry,meaning,6,2,Hacker News; arXiv,,An optimization view on tensor geometry,https://mmaaz.ca/writings/tensorgeometry.html
