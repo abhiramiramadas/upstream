@@ -1,5 +1,8 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Japanese,phrase,9,1,Hacker News; arXiv,,Sinclair's Mysterious Japanese Laptop,https://nemanjatrifunovic.substack.com/p/sinclairs-mysterious-japanese-laptop
-2,Sam Altman,phrase,7,0,Hacker News; RSS,altman; sam,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
-3,glasse,meaning,7,0,Hacker News; RSS,,Sale of Meta glasses banned in the Netherlands,https://www.rechtspraak.nl/organisatie-en-contact/organisatie/rechtbanken/rechtbank-amsterdam/nieuws/2027/12/verkoop-meta-bril-in-nederland-verboden
-4,tensor geometry,meaning,6,2,Hacker News; arXiv,,An optimization view on tensor geometry,https://mmaaz.ca/writings/tensorgeometry.html
+1,Sam Altman,phrase,7,0,Hacker News; RSS,altman; sam,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
+2,Consciousness,phrase,6,0,Hacker News; RSS; arXiv,,The Hard Problem of Consciousness Doesn't Correlate with Anything,https://www.astralcodexten.com/p/the-hard-problem-of-consciousness
+3,Netherlands,phrase,6,0,Hacker News; RSS,,Dutch court orders Meta to halt sales of smart glasses in the Netherlands,https://www.reuters.com/world/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands-2026-12-24/
+4,Night,phrase,6,0,Hacker News; RSS,,The night sky will change dramatically if SpaceX launches 1M AI data centers,https://www.npr.org/2026/12/24/nx-s1-6079809/astronomy-night-sky-ai-data-centers
+5,Springer,phrase,6,0,Hacker News; RSS,,Springer Nature websites offline for days after cyberattack,https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack
+6,agent,meaning,12,4,Hacker News; arXiv,,Titrate: Evaluating LLM agents with fewer executions,https://arxiv.org/abs/2612.40453
+7,tensor,meaning,7,2,Hacker News; arXiv,,An optimization view on tensor geometry,https://mmaaz.ca/writings/tensorgeometry.html
