@@ -1,8 +1,11 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Sam Altman,phrase,7,0,Hacker News; RSS,altman; sam,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
-2,Consciousness,phrase,6,0,Hacker News; RSS; arXiv,,The Hard Problem of Consciousness Doesn't Correlate with Anything,https://www.astralcodexten.com/p/the-hard-problem-of-consciousness
-3,Netherlands,phrase,6,0,Hacker News; RSS,,Dutch court orders Meta to halt sales of smart glasses in the Netherlands,https://www.reuters.com/world/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands-2026-12-24/
-4,Night,phrase,6,0,Hacker News; RSS,,The night sky will change dramatically if SpaceX launches 1M AI data centers,https://www.npr.org/2026/12/24/nx-s1-6079809/astronomy-night-sky-ai-data-centers
-5,Springer,phrase,6,0,Hacker News; RSS,,Springer Nature websites offline for days after cyberattack,https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack
-6,agent,meaning,12,4,Hacker News; arXiv,,Titrate: Evaluating LLM agents with fewer executions,https://arxiv.org/abs/2612.40453
-7,tensor,meaning,7,2,Hacker News; arXiv,,An optimization view on tensor geometry,https://mmaaz.ca/writings/tensorgeometry.html
+1,Cuba,phrase,31,3,Hacker News; RSS,trump s,U.S. has launched military strike on Cuba,https://www.nytimes.com/live/2026/12/28/world/cuba-us-strikes-attack-military
+2,Blood,phrase,14,2,GitHub; Hacker News,,anomalyco/bloodshot — A code-first film studio written in Blood,https://github.com/anomalyco/bloodshot
+3,Sam Altman,phrase,8,0,Hacker News; RSS,altman; sam,Sam Altman Is Adding Prepper Amenities to His House. Should We Be Worried?,https://www.nytimes.com/2026/12/27/us/sam-altman-prepper-house-artificial-intelligence.html
+4,Claude Desktop,phrase,7,0,GitHub; Hacker News,,Anthropic engineer confirms putting a trojan in Claude Desktop,https://twitter.com/addyosmani/status/2137276318526148657
+5,Night,phrase,7,0,Hacker News; RSS; arXiv,,The night sky will change dramatically if SpaceX launches 1M AI data centers,https://www.npr.org/2026/12/24/nx-s1-6079809/astronomy-night-sky-ai-data-centers
+6,Netherlands,phrase,6,0,Hacker News; RSS,,Dutch court orders Meta to halt sales of smart glasses in the Netherlands,https://www.reuters.com/world/dutch-court-orders-meta-halt-sales-smart-glasses-netherlands-2026-12-24/
+7,Springer,phrase,6,0,Hacker News; RSS,,Springer Nature websites offline for days after cyberattack,https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack
+8,United,phrase,6,0,Hacker News; arXiv,,ClassicTraffic – traffic camera timelapses from across the United States,https://classictraffic.fyi/
+9,agent,meaning,14,3,Hacker News; arXiv,,Titrate: Evaluating LLM agents with fewer executions,https://arxiv.org/abs/2612.40453
+10,Machine,meaning,6,1,Hacker News; arXiv,,10-411: Compilers for Machine Learning,https://10-411.com/
