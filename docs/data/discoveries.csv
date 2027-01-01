@@ -1,7 +1,5 @@
 rank,term,found_by,mentions_this_week,previous_week,sources,related,example_title,example_url
-1,Cuba,phrase,31,2,Hacker News; RSS,,U.S. has launched military strike on Cuba,https://www.nytimes.com/live/2026/12/28/world/cuba-us-strikes-attack-military
-2,Claude Desktop,phrase,11,0,GitHub; Hacker News,,Anthropic engineer confirms putting a trojan in Claude Desktop,https://twitter.com/addyosmani/status/2137276318526148657
-3,Springer,phrase,6,0,Hacker News; RSS,,Springer Nature websites offline for days after cyberattack,https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack
-4,Trump signs,phrase,6,1,Hacker News; RSS,,Trump signs legislation to ban Chinese cars through at least 2042,https://www.channelnewsasia.com/world/trump-signs-legislation-ban-chinese-cars-least-2042-6744106
-5,neural network,meaning,6,0,Hacker News; arXiv,,Neural Network Programming Across Architectures and Modalities,https://arxiv.org/abs/2612.46933
-6,optimization,meaning,7,2,GitHub; arXiv,,CREST: Self-Evolving LLMs via Reference-Solution-Free Optimization Environments,https://arxiv.org/abs/2612.47817
+1,Cuba,phrase,31,1,Hacker News; RSS,,U.S. has launched military strike on Cuba,https://www.nytimes.com/live/2026/12/28/world/cuba-us-strikes-attack-military
+2,Springer,phrase,7,0,Hacker News; RSS; arXiv,nature,Springer Nature websites offline for days after cyberattack,https://www.science.org/content/article/springer-nature-websites-offline-days-after-cyberattack
+3,Trump signs,phrase,6,1,Hacker News; RSS,,Trump signs bill banning Chinese cars until 2042,https://www.dw.com/en/us-trump-signs-bill-banning-chinese-cars-until-2042/a-80324155
+4,optimization,meaning,7,1,GitHub; arXiv,,CREST: Self-Evolving LLMs via Reference-Solution-Free Optimization Environments,https://arxiv.org/abs/2612.47817
